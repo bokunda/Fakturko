@@ -20,13 +20,13 @@
   function build({ account, payee, amount, payer, code, purpose }) {
     const errors = [];
     const R = normalizeAccount(account);
-    if (!accountValid(R)) errors.push('broj računa nije ispravan');
+    if (!accountValid(R)) errors.push('account');
     const N = clean(payee).slice(0, 70);
-    if (!N) errors.push('nedostaje naziv primaoca');
+    if (!N) errors.push('payee');
     const amt = Math.round((+amount || 0) * 100) / 100;
-    if (!(amt > 0)) errors.push('iznos mora biti veći od 0');
+    if (!(amt > 0)) errors.push('amount');
     const SF = String(code || '').trim();
-    if (!/^[12]\d\d$/.test(SF)) errors.push('šifra plaćanja mora imati 3 cifre (npr. 221)');
+    if (!/^[12]\d\d$/.test(SF)) errors.push('code');
 
     const fields = [
       'K:PR', 'V:01', 'C:1',

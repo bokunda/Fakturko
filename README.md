@@ -6,7 +6,7 @@ A simple invoice generator for sole proprietors (*preduzetnici*) in Serbia. Pick
 
 ![Fakturko](docs/screenshot.png)
 
-> The app interface and the generated invoices are in Serbian (Latin script), following local invoicing conventions.
+> The app is available in **Serbian and English** (SR / EN switch in the top bar). The invoice language is a separate option, so you can work in one language and invoice a foreign client in the other.
 
 ## Features
 
@@ -14,6 +14,7 @@ A simple invoice generator for sole proprietors (*preduzetnici*) in Serbia. Pick
 - **Invoice number** `YYYYMMDD/N`: date plus the sequence number for that day, suggested automatically and editable by hand.
 - **IPS QR code** following the NBS (National Bank of Serbia) standard (`K:PR`): account, payee, amount, payer, payment code and purpose. Before the code is shown, the account check digits (MOD 97), the amount and the payment code are validated.
 - **Print to PDF** through the browser. Text stays real, selectable text and Serbian characters (č, ć, š, đ, ž) work. The file name is suggested automatically (`agency_20261127_1.pdf`).
+- **Two languages**: Serbian and English, for both the app and the invoice. Default texts (VAT note, comment) follow the invoice language unless you edited them.
 - **Export and import** of all data as a JSON file, for backups.
 - No server and no accounts: data is stored in the browser's `localStorage`.
 
@@ -43,6 +44,7 @@ cp js/config.example.js js/config.js
 index.html              form (left) + live A4 preview (right)
 css/style.css           app theme (light/dark), invoice layout, @media print
 js/config.example.js    seed data (example)
+js/i18n.js              translations (sr / en), date and number formats
 js/store.js             data layer (localStorage), the only place that knows where data lives
 js/ips.js               NBS IPS QR payload and SVG
 js/app.js               UI: templates, line items, invoice rendering, printing

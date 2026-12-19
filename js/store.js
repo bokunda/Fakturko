@@ -50,7 +50,7 @@
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(db)); }
-    catch (e) { alert('Čuvanje nije uspelo (možda je logo prevelik): ' + e.message); }
+    catch (e) { alert(I18N.t('err.save') + e.message); }
   }
 
   const uid = (p) => p + '-' + Math.random().toString(36).slice(2, 9);
@@ -82,7 +82,7 @@
     exportJSON: () => JSON.stringify(db, null, 2),
     importJSON(text) {
       const data = JSON.parse(text);
-      if (!data || typeof data !== 'object' || !Array.isArray(data.providers)) throw new Error('Neispravan fajl');
+      if (!data || typeof data !== 'object' || !Array.isArray(data.providers)) throw new Error(I18N.t('err.badFile'));
       db = data;
       save();
     },

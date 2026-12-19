@@ -11,65 +11,69 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">Fakturko<span>generator faktura</span></div>
+    <div class="brand">Fakturko<span data-i18n="app.tagline">generator faktura</span></div>
     <div class="topbar-actions">
-      <button class="btn ghost" id="btn-new" type="button">Nova faktura</button>
-      <button class="btn ghost" id="btn-export" type="button">Izvezi podatke</button>
-      <label class="btn ghost" for="file-import">Uvezi</label>
+      <div class="lang-switch" role="group" data-i18n-aria="app.lang">
+        <button type="button" data-lang="sr">SR</button><button type="button" data-lang="en">EN</button>
+      </div>
+      <button class="btn ghost" id="btn-new" type="button" data-i18n="btn.new">Nova faktura</button>
+      <button class="btn ghost" id="btn-export" type="button" data-i18n="btn.export">Izvezi podatke</button>
+      <label class="btn ghost" for="file-import" data-i18n="btn.import">Uvezi</label>
       <input type="file" id="file-import" accept="application/json" hidden>
-      <button class="btn primary" id="btn-print" type="button">Štampaj / PDF</button>
+      <button class="btn primary" id="btn-print" type="button" data-i18n="btn.print">Štampaj / PDF</button>
     </div>
   </header>
 
   <main class="layout">
     <form class="form-pane" id="form" autocomplete="off" onsubmit="return false">
       <section class="group">
-        <h2>Strane</h2>
+        <h2 data-i18n="sec.parties">Strane</h2>
         <div class="pickers">
-          <button type="button" class="picker" data-col="agencies"><span class="picker-label">Agencija</span><span class="picker-value"></span></button>
-          <button type="button" class="picker" data-col="providers"><span class="picker-label">Pružalac usluga</span><span class="picker-value"></span></button>
-          <button type="button" class="picker" data-col="accounts"><span class="picker-label">Račun</span><span class="picker-value"></span></button>
-          <button type="button" class="picker" data-col="clients"><span class="picker-label">Klijent</span><span class="picker-value"></span></button>
+          <button type="button" class="picker" data-col="agencies"><span class="picker-label" data-i18n="pick.agencies">Agencija</span><span class="picker-value"></span></button>
+          <button type="button" class="picker" data-col="providers"><span class="picker-label" data-i18n="pick.providers">Pružalac usluga</span><span class="picker-value"></span></button>
+          <button type="button" class="picker" data-col="accounts"><span class="picker-label" data-i18n="pick.accounts">Račun</span><span class="picker-value"></span></button>
+          <button type="button" class="picker" data-col="clients"><span class="picker-label" data-i18n="pick.clients">Klijent</span><span class="picker-value"></span></button>
         </div>
       </section>
 
       <section class="group">
-        <h2>Faktura</h2>
+        <h2 data-i18n="sec.invoice">Faktura</h2>
         <div class="grid2">
           <label class="field span2">
-            <span class="field-row">Broj fakture <button type="button" class="link" id="btn-auto-no" hidden>vrati automatski</button></span>
+            <span class="field-row"><span data-i18n="f.number">Broj fakture</span> <button type="button" class="link" id="btn-auto-no" hidden data-i18n="f.autoNo">vrati automatski</button></span>
             <input type="text" id="f-number" class="mono">
           </label>
-          <label class="field">Datum fakture<input type="date" id="f-date"></label>
-          <label class="field">Redni broj u danu<input type="number" id="f-seq" min="1" step="1"></label>
-          <label class="field">Datum prometa<input type="date" id="f-service-date"></label>
-          <label class="field">Mesto prometa<input type="text" id="f-place"></label>
-          <label class="field">Rok plaćanja (dana)<input type="number" id="f-due" min="0" step="1"></label>
-          <label class="field">Šifra plaćanja<input type="text" id="f-sf" inputmode="numeric" maxlength="3" class="mono"></label>
-          <label class="check span2"><input type="checkbox" id="f-ips"> IPS QR kod za plaćanje na fakturi</label>
+          <label class="field"><span data-i18n="f.date">Datum fakture</span><input type="date" id="f-date"></label>
+          <label class="field"><span data-i18n="f.seq">Redni broj u danu</span><input type="number" id="f-seq" min="1" step="1"></label>
+          <label class="field"><span data-i18n="f.serviceDate">Datum prometa</span><input type="date" id="f-service-date"></label>
+          <label class="field"><span data-i18n="f.place">Mesto prometa</span><input type="text" id="f-place"></label>
+          <label class="field"><span data-i18n="f.due">Rok plaćanja (dana)</span><input type="number" id="f-due" min="0" step="1"></label>
+          <label class="field"><span data-i18n="f.sf">Šifra plaćanja</span><input type="text" id="f-sf" inputmode="numeric" maxlength="3" class="mono"></label>
+          <label class="field"><span data-i18n="f.invLang">Jezik fakture</span><select id="f-inv-lang"><option value="sr">Srpski</option><option value="en">English</option></select></label>
+          <label class="check span2"><input type="checkbox" id="f-ips"> <span data-i18n="f.ips">IPS QR kod za plaćanje na fakturi</span></label>
           <p class="hint span2" id="ips-hint" hidden></p>
         </div>
       </section>
 
       <section class="group">
         <div class="group-head">
-          <h2>Stavke</h2>
-          <button type="button" class="link" data-col="services" id="btn-services">Sačuvane usluge</button>
+          <h2 data-i18n="sec.items">Stavke</h2>
+          <button type="button" class="link" data-col="services" id="btn-services" data-i18n="items.saved">Sačuvane usluge</button>
         </div>
         <div id="items" class="items"></div>
-        <button type="button" class="btn ghost small" id="btn-add-item">+ Dodaj stavku</button>
+        <button type="button" class="btn ghost small" id="btn-add-item" data-i18n="items.add">+ Dodaj stavku</button>
         <datalist id="services-list"></datalist>
       </section>
 
       <section class="group">
-        <h2>Napomene</h2>
-        <label class="field">Komentar / opis usluge<textarea id="f-comment" rows="2"></textarea></label>
-        <label class="field">Napomena o poreskom rešenju<textarea id="f-tax" rows="2"></textarea></label>
-        <button type="button" class="link" id="btn-reset">Vrati podrazumevane vrednosti</button>
+        <h2 data-i18n="sec.notes">Napomene</h2>
+        <label class="field"><span data-i18n="f.comment">Komentar / opis usluge</span><textarea id="f-comment" rows="2"></textarea></label>
+        <label class="field"><span data-i18n="f.tax">Napomena o poreskom rešenju</span><textarea id="f-tax" rows="2"></textarea></label>
+        <button type="button" class="link" id="btn-reset" data-i18n="f.reset">Vrati podrazumevane vrednosti</button>
       </section>
     </form>
 
-    <section class="preview-pane" aria-label="Pregled fakture">
+    <section class="preview-pane" data-i18n-aria="preview" aria-label="Pregled fakture">
       <div class="sheet-fit" id="sheet-fit">
         <article class="sheet" id="sheet"></article>
       </div>
@@ -80,11 +84,11 @@
     <div class="mgr">
       <div class="mgr-head">
         <h3 id="mgr-title"></h3>
-        <button type="button" class="icon-btn" id="mgr-close" aria-label="Zatvori">✕</button>
+        <button type="button" class="icon-btn" id="mgr-close" data-i18n-aria="mgr.close" aria-label="Zatvori">✕</button>
       </div>
       <div class="mgr-tools">
-        <input type="search" id="mgr-search" placeholder="Pretraži…">
-        <button type="button" class="btn primary small" id="mgr-new">+ Novo</button>
+        <input type="search" id="mgr-search" data-i18n-ph="mgr.search" placeholder="Pretraži…">
+        <button type="button" class="btn primary small" id="mgr-new" data-i18n="mgr.new">+ Novo</button>
       </div>
       <ul class="mgr-list" id="mgr-list"></ul>
       <form class="mgr-form" id="mgr-form" hidden></form>
@@ -92,6 +96,7 @@
   </dialog>
 
   <script src="js/vendor/qrcode.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/ips.js"></script>
   <script src="js/config.example.js"></script>
   <script src="js/config.js" onerror="this.remove()"></script>

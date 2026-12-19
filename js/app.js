@@ -4,71 +4,62 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nl2br = (s) => esc(s).replace(/\n/g, '<br>');
 
-  const DEFAULT_TAX = 'Po osnovu Zakona o PDV-u, Član 33, stav 1 preduzetnik nije u sistemu PDV-a.';
-  const DEFAULT_COMMENT = 'Faktura je važeća bez pečata i potpisa.';
+  const t = (k, v) => I18N.t(k, v);
 
   /* ---------- Šeme kolekcija (šabloni) ---------- */
   const COLS = {
     agencies: {
-      title: 'Agencije', one: 'Agencija',
+      title: 'col.agencies', one: 'pick.agencies',
       fields: [
-        { k: 'name', l: 'Naziv', req: true },
-        { k: 'website', l: 'Sajt' },
-        { k: 'logo', l: 'Logo', type: 'image' },
+        { k: 'name', l: 'fld.name', req: true },
+        { k: 'website', l: 'fld.website' },
+        { k: 'logo', l: 'fld.logo', type: 'image' },
       ],
       main: (x) => x.name, sub: (x) => x.website,
     },
     providers: {
-      title: 'Pružaoci usluga', one: 'Pružalac usluga',
+      title: 'col.providers', one: 'pick.providers',
       fields: [
-        { k: 'name', l: 'Pun naziv', type: 'textarea', req: true },
-        { k: 'pib', l: 'PIB' }, { k: 'mb', l: 'MB' },
-        { k: 'address', l: 'Adresa' },
-        { k: 'phone', l: 'Telefon' }, { k: 'email', l: 'Email' },
-        { k: 'place', l: 'Mesto prometa (podrazumevano)' },
-        { k: 'signer', l: 'Potpisnik' },
+        { k: 'name', l: 'fld.fullName', type: 'textarea', req: true },
+        { k: 'pib', l: 'fld.pib' }, { k: 'mb', l: 'fld.mb' },
+        { k: 'address', l: 'fld.address' },
+        { k: 'phone', l: 'fld.phone' }, { k: 'email', l: 'fld.email' },
+        { k: 'place', l: 'fld.place' },
+        { k: 'signer', l: 'fld.signer' },
       ],
       main: (x) => x.signer || x.name, sub: (x) => [x.pib && 'PIB ' + x.pib, x.address].filter(Boolean).join(' · '),
     },
     accounts: {
-      title: 'Računi', one: 'Račun',
-      fields: [{ k: 'number', l: 'Broj računa', req: true }, { k: 'bank', l: 'Opis / banka' }, { k: 'payee', l: 'Naziv primaoca za IPS QR (do 70 znakova)' }],
+      title: 'col.accounts', one: 'pick.accounts',
+      fields: [{ k: 'number', l: 'fld.number', req: true }, { k: 'bank', l: 'fld.bank' }, { k: 'payee', l: 'fld.payee' }],
       main: (x) => x.number, sub: (x) => x.bank,
     },
     clients: {
-      title: 'Klijenti', one: 'Klijent',
+      title: 'col.clients', one: 'pick.clients',
       fields: [
-        { k: 'name', l: 'Naziv', req: true },
-        { k: 'pib', l: 'PIB' }, { k: 'mb', l: 'MB' },
-        { k: 'address', l: 'Adresa', type: 'textarea' },
-        { k: 'phone', l: 'Telefon' }, { k: 'email', l: 'Email' },
+        { k: 'name', l: 'fld.name', req: true },
+        { k: 'pib', l: 'fld.pib' }, { k: 'mb', l: 'fld.mb' },
+        { k: 'address', l: 'fld.address', type: 'textarea' },
+        { k: 'phone', l: 'fld.phone' }, { k: 'email', l: 'fld.email' },
       ],
       main: (x) => x.name, sub: (x) => [x.pib && 'PIB ' + x.pib, (x.address || '').replace(/\n/g, ' ')].filter(Boolean).join(' · '),
     },
     services: {
-      title: 'Usluge', one: 'Usluga',
-      fields: [{ k: 'name', l: 'Naziv usluge', req: true }, { k: 'unit', l: 'Jedinica' }],
-      main: (x) => x.name, sub: (x) => x.unit && 'Jedinica: ' + x.unit,
+      title: 'col.services', one: 'one.services',
+      fields: [{ k: 'name', l: 'fld.serviceName', req: true }, { k: 'unit', l: 'fld.unit' }],
+      main: (x) => x.name, sub: (x) => x.unit && t('sub.unit', { unit: x.unit }),
     },
   };
   const PICK_KEY = { agencies: 'agencyId', providers: 'providerId', accounts: 'accountId', clients: 'clientId' };
 
   /* ---------- Formatiranje ---------- */
   const today = () => new Date().toISOString().slice(0, 10);
-  const fmtDate = (iso) => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${+d}. ${+m}. ${y}`; };
-  const fmtMoney = (n) => {
-    const [i, f] = (Math.round((+n || 0) * 100) / 100).toFixed(2).split('.');
-    return i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + f;
-  };
   const addDays = (iso, n) => {
     if (!iso) return '';
     const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
   const num = (v) => parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.')) || 0;
-  const ONES = ['nula', 'jedan', 'dva', 'tri', 'četiri', 'pet', 'šest', 'sedam', 'osam', 'devet', 'deset', 'jedanaest', 'dvanaest', 'trinaest', 'četrnaest', 'petnaest', 'šesnaest', 'sedamnaest', 'osamnaest', 'devetnaest'];
-  const TENS = ['', '', 'dvadeset', 'trideset', 'četrdeset', 'pedeset', 'šezdeset', 'sedamdeset', 'osamdeset', 'devedeset'];
-  const words = (n) => (n < 20 ? ONES[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? ' ' + ONES[n % 10] : '') : String(n));
 
   /* ---------- Stanje (nacrt fakture) ---------- */
   function defaults() {
@@ -82,11 +73,12 @@
       date: today(), serviceDate: today(), seq: Store.lastSeq(today()) + 1, due: 10, number: '', numberManual: false,
       place: prov?.place || '',
       items: [{ name: svc?.name || '', unit: svc?.unit || '1', qty: 1, price: 0 }],
-      comment: DEFAULT_COMMENT, tax: DEFAULT_TAX,
+      ...I18N.defaults(I18N.lang), invLang: I18N.lang,
       ips: true, sf: '221',
     };
   }
   let st = Object.assign(defaults(), Store.getDraft() || {});
+  if (!I18N.LANGS.includes(st.invLang)) st.invLang = 'sr'; // stari nacrti su bili na srpskom
   if (!Store.get('clients', st.clientId)) st.clientId = Store.list('clients')[0]?.id || null;
   const persist = () => Store.setDraft(st);
 
@@ -112,7 +104,7 @@
       const col = b.dataset.col, item = Store.get(col, st[PICK_KEY[col]]);
       b.querySelector('.picker-value').innerHTML = item
         ? `<strong>${esc(COLS[col].main(item))}</strong>${COLS[col].sub(item) ? `<small>${esc(COLS[col].sub(item))}</small>` : ''}`
-        : '<em>Izaberi ili dodaj…</em>';
+        : `<em>${t('pick.empty')}</em>`;
       b.classList.toggle('empty', !item);
     });
     $('#services-list').innerHTML = Store.list('services').map((s) => `<option value="${esc(s.name)}"></option>`).join('');
@@ -121,11 +113,11 @@
   function renderItems() {
     $('#items').innerHTML = st.items.map((it, i) => `
       <div class="item" data-i="${i}">
-        <label class="field span">Naziv usluge<input list="services-list" data-k="name" value="${esc(it.name)}"></label>
-        <label class="field">Jedinica<input data-k="unit" value="${esc(it.unit)}"></label>
-        <label class="field">Količina<input data-k="qty" inputmode="decimal" value="${esc(it.qty)}"></label>
-        <label class="field">Cena (RSD)<input data-k="price" inputmode="decimal" value="${esc(it.price)}"></label>
-        <button type="button" class="icon-btn del" title="Ukloni stavku" aria-label="Ukloni stavku" ${st.items.length < 2 ? 'disabled' : ''}>✕</button>
+        <label class="field span">${t('items.name')}<input list="services-list" data-k="name" value="${esc(it.name)}"></label>
+        <label class="field">${t('items.unit')}<input data-k="unit" value="${esc(it.unit)}"></label>
+        <label class="field">${t('items.qty')}<input data-k="qty" inputmode="decimal" value="${esc(it.qty)}"></label>
+        <label class="field">${t('items.price')}<input data-k="price" inputmode="decimal" value="${esc(it.price)}"></label>
+        <button type="button" class="icon-btn del" title="${t('items.remove')}" aria-label="${t('items.remove')}" ${st.items.length < 2 ? 'disabled' : ''}>✕</button>
       </div>`).join('');
   }
 
@@ -158,6 +150,9 @@
     const cl = Store.get('clients', st.clientId);
     const total = st.items.reduce((s, it) => s + num(it.qty) * num(it.price), 0);
     const due = Math.max(0, Math.round(num(st.due)));
+    const L = st.invLang;
+    const it_ = (k, v) => I18N.tr(L, k, v); // tekst na fakturi
+    const fmtDate = (iso) => I18N.date(L, iso), fmtMoney = (n) => I18N.money(L, n);
     const noEl = $('#f-number');
     if (document.activeElement !== noEl) noEl.value = invoiceNo();
     $('#btn-auto-no').hidden = !st.numberManual;
@@ -175,55 +170,55 @@
         purpose: 'Faktura ' + invoiceNo(),
       });
       hint.hidden = ips.ok;
-      hint.textContent = ips.ok ? '' : 'QR kod se ne prikazuje: ' + ips.errors.join(', ') + '.';
-      if (ips.ok) qrHtml = `<div class="inv-qr">${IPS.svg(ips.text)}<div><b>IPS QR</b><span>Skenirajte kod u mobilnoj aplikaciji banke i platite bez prepisivanja podataka.</span></div></div>`;
+      hint.textContent = ips.ok ? '' : t('ips.hidden', { errors: ips.errors.map((e) => t('ips.err.' + e)).join(', ') });
+      if (ips.ok) qrHtml = `<div class="inv-qr">${IPS.svg(ips.text)}<div><b>IPS QR</b><span>${it_('inv.qr')}</span></div></div>`;
     } else hint.hidden = true;
 
     // isti redosled za obe strane; prikazuje se samo ono što je uneto
-    const details = (x) => kv('PIB', x.pib) + kv('MB', x.mb) + kv('Adresa', x.address, false) + kv('Telefon', x.phone) + kv('Email', x.email);
+    const details = (x) => kv(it_('inv.pib'), x.pib) + kv(it_('inv.mb'), x.mb) + kv(it_('inv.address'), x.address, false) + kv(it_('inv.phone'), x.phone) + kv(it_('inv.email'), x.email);
     const kv = (k, v, mono = true) => (v ? `<div class="kv"><span>${k}</span><span${mono ? ' class="mono"' : ''}>${nl2br(v)}</span></div>` : '');
     $('#sheet').innerHTML = `
       <header class="inv-head">
         <div class="inv-logo">${ag.logo ? `<img src="${esc(ag.logo)}" alt="${esc(ag.name)}">` : `<span class="inv-logo-text">${esc(ag.name || '')}</span>`}</div>
         <dl class="inv-meta">
-          <div><dt>Datum fakture</dt><dd>${fmtDate(st.date)}</dd></div>
-          <div><dt>Datum prometa</dt><dd>${fmtDate(st.serviceDate)}</dd></div>
-          <div><dt>Mesto prometa</dt><dd>${esc(st.place)}</dd></div>
+          <div><dt>${it_('inv.date')}</dt><dd>${fmtDate(st.date)}</dd></div>
+          <div><dt>${it_('inv.serviceDate')}</dt><dd>${fmtDate(st.serviceDate)}</dd></div>
+          <div><dt>${it_('inv.place')}</dt><dd>${esc(st.place)}</dd></div>
         </dl>
       </header>
 
-      <div class="inv-title"><span>Faktura</span><strong class="mono">${esc(invoiceNo())}</strong></div>
+      <div class="inv-title"><span>${it_('inv.title')}</span><strong class="mono">${esc(invoiceNo())}</strong></div>
 
       <div class="inv-parties">
         <section>
-          <h3>Pružalac usluga</h3>
+          <h3>${it_('inv.provider')}</h3>
           <p class="inv-party-name">${nl2br(pr.name)}</p>
           ${details(pr)}
         </section>
         <section>
-          <h3>Klijent</h3>
+          <h3>${it_('inv.client')}</h3>
           ${cl ? `<p class="inv-party-name">${esc(cl.name)}</p>${details(cl)}`
-              : '<p class="inv-missing">Izaberi klijenta</p>'}
+              : `<p class="inv-missing">${it_('inv.missingClient')}</p>`}
         </section>
       </div>
 
       <table class="inv-items">
-        <thead><tr><th>Naziv usluge</th><th>Jedinica</th><th>Količina</th><th>Iznos</th></tr></thead>
+        <thead><tr><th>${it_('inv.name')}</th><th>${it_('inv.unit')}</th><th>${it_('inv.qty')}</th><th>${it_('inv.amount')}</th></tr></thead>
         <tbody>${st.items.map((it) => `<tr><td>${esc(it.name)}</td><td>${esc(it.unit)}</td><td>${esc(it.qty)}</td><td>${fmtMoney(num(it.qty) * num(it.price))}</td></tr>`).join('')}</tbody>
       </table>
-      <div class="inv-total"><span>Ukupno za uplatu (RSD)</span><strong class="mono">${fmtMoney(total)}</strong></div>
+      <div class="inv-total"><span>${it_('inv.total')}</span><strong class="mono">${fmtMoney(total)}</strong></div>
 
       <div class="inv-notes">
         <section class="inv-pay">
-          <h4>Napomena o plaćanju</h4>
+          <h4>${it_('inv.payment')}</h4>
           <div class="inv-pay-grid">
-            <div><span>Račun primaoca</span><strong class="mono">${esc(ac.number || '—')}</strong></div>
-            <div><span>Rok plaćanja</span><strong>${fmtDate(addDays(st.date, due))}</strong></div>
+            <div><span>${it_('inv.account')}</span><strong class="mono">${esc(ac.number || '—')}</strong></div>
+            <div><span>${it_('inv.dueDate')}</span><strong>${fmtDate(addDays(st.date, due))}</strong></div>
           </div>
-          <p class="inv-pay-note">Molimo Vas da iznos uplatite na dinarski račun u roku od ${due} (${words(due)}) dana od navedenog datuma fakture.</p>
+          <p class="inv-pay-note">${it_('inv.payNote', { days: due, words: I18N.words(L, due) })}</p>
         </section>
-        ${st.tax ? `<section><h4>Napomena o poreskom rešenju</h4><p>${nl2br(st.tax)}</p></section>` : ''}
-        ${st.comment ? `<section><h4>Komentar / opis usluge</h4><p>${nl2br(st.comment)}</p></section>` : ''}
+        ${st.tax ? `<section><h4>${it_('inv.taxHead')}</h4><p>${nl2br(st.tax)}</p></section>` : ''}
+        ${st.comment ? `<section><h4>${it_('inv.commentHead')}</h4><p>${nl2br(st.comment)}</p></section>` : ''}
       </div>
 
       <div class="inv-bottom">
@@ -234,7 +229,7 @@
           <div>${esc(pr.signer || '')}</div>
         </div>
       </div>
-      <footer class="inv-foot"><span>${esc(ag.website || '')}</span><span>${esc(ag.name || '')} · Faktura ${esc(invoiceNo())}</span></footer>`;
+      <footer class="inv-foot"><span>${esc(ag.website || '')}</span><span>${esc(ag.name || '')} · ${it_('inv.title')} ${esc(invoiceNo())}</span></footer>`;
     fitSheet();
   }
 
@@ -252,7 +247,7 @@
 
   function openManager(col) {
     mgrCol = col;
-    $('#mgr-title').textContent = COLS[col].title;
+    $('#mgr-title').textContent = t(COLS[col].title);
     $('#mgr-search').value = '';
     $('#mgr-form').hidden = true;
     renderList();
@@ -270,26 +265,26 @@
           <button type="button" class="mgr-pick" data-id="${x.id}">
             <strong>${esc(def.main(x))}</strong>${def.sub(x) ? `<small>${esc(def.sub(x))}</small>` : ''}
           </button>
-          <button type="button" class="icon-btn" data-edit="${x.id}" title="Izmeni" aria-label="Izmeni">✎</button>
-          <button type="button" class="icon-btn" data-del="${x.id}" title="Obriši" aria-label="Obriši">🗑</button>
+          <button type="button" class="icon-btn" data-edit="${x.id}" title="${t('mgr.edit')}" aria-label="${t('mgr.edit')}">✎</button>
+          <button type="button" class="icon-btn" data-del="${x.id}" title="${t('mgr.delete')}" aria-label="${t('mgr.delete')}">🗑</button>
         </li>`).join('')
-      : `<li class="mgr-empty">${q ? 'Nema rezultata.' : 'Još nema sačuvanih stavki.'} Klikni „+ Novo“ da dodaš.</li>`;
+      : `<li class="mgr-empty">${q ? t('mgr.noResults') : t('mgr.empty')} ${t('mgr.hint')}</li>`;
   }
 
   function openForm(item) {
     const def = COLS[mgrCol], f = $('#mgr-form');
     f.hidden = false;
     f.dataset.id = item?.id || '';
-    f.innerHTML = `<h4>${item ? 'Izmeni' : 'Novo'}: ${esc(def.one)}</h4>` + def.fields.map((fd) => {
+    f.innerHTML = `<h4>${item ? t('mgr.edit') : t('mgr.newTitle')}: ${esc(t(def.one))}</h4>` + def.fields.map((fd) => {
       const v = esc(item?.[fd.k] || '');
-      if (fd.type === 'textarea') return `<label class="field">${fd.l}<textarea name="${fd.k}" rows="2" ${fd.req ? 'required' : ''}>${v}</textarea></label>`;
-      if (fd.type === 'image') return `<div class="field">${fd.l}<div class="logo-field">
+      if (fd.type === 'textarea') return `<label class="field">${t(fd.l)}<textarea name="${fd.k}" rows="2" ${fd.req ? 'required' : ''}>${v}</textarea></label>`;
+      if (fd.type === 'image') return `<div class="field">${t(fd.l)}<div class="logo-field">
           <img class="logo-prev" src="${v}" alt="" ${v ? '' : 'hidden'}>
           <input type="hidden" name="${fd.k}" value="${v}">
-          <label class="btn ghost small">Izaberi sliku<input type="file" accept="image/*" hidden data-img="${fd.k}"></label>
+          <label class="btn ghost small">${t('mgr.pickImage')}<input type="file" accept="image/*" hidden data-img="${fd.k}"></label>
         </div></div>`;
-      return `<label class="field">${fd.l}<input name="${fd.k}" value="${v}" ${fd.req ? 'required' : ''}></label>`;
-    }).join('') + `<div class="mgr-actions"><button type="button" class="btn ghost small" data-cancel>Otkaži</button><button type="submit" class="btn primary small">Sačuvaj i izaberi</button></div>`;
+      return `<label class="field">${t(fd.l)}<input name="${fd.k}" value="${v}" ${fd.req ? 'required' : ''}></label>`;
+    }).join('') + `<div class="mgr-actions"><button type="button" class="btn ghost small" data-cancel>${t('mgr.cancel')}</button><button type="submit" class="btn primary small">${t('mgr.save')}</button></div>`;
     f.querySelector('input,textarea').focus();
   }
 
@@ -318,7 +313,7 @@
     if (ed) openForm(Store.get(mgrCol, ed.dataset.edit));
     if (del) {
       const x = Store.get(mgrCol, del.dataset.del);
-      if (!confirm(`Obrisati „${COLS[mgrCol].main(x)}“?`)) return;
+      if (!confirm(t('mgr.confirmDelete', { name: COLS[mgrCol].main(x) }))) return;
       Store.remove(mgrCol, x.id);
       if (st[PICK_KEY[mgrCol]] === x.id) { st[PICK_KEY[mgrCol]] = null; persist(); }
       renderList(); renderPickers(); render();
@@ -329,7 +324,7 @@
   $('#mgr-form').addEventListener('change', (e) => {
     const k = e.target.dataset.img; if (!k || !e.target.files[0]) return;
     const file = e.target.files[0];
-    if (file.size > 400 * 1024) { alert('Logo je veći od 400 KB. Izaberi manju sliku.'); return; }
+    if (file.size > 400 * 1024) { alert(t('err.logoSize')); return; }
     const r = new FileReader();
     r.onload = () => {
       const form = e.currentTarget || $('#mgr-form');
@@ -370,12 +365,12 @@
     try {
       Store.importJSON(await file.text());
       location.reload();
-    } catch (err) { alert('Uvoz nije uspeo: ' + err.message); }
+    } catch (err) { alert(t('err.import') + err.message); }
     e.target.value = '';
   });
 
   $('#btn-reset').addEventListener('click', () => {
-    st.comment = DEFAULT_COMMENT; st.tax = DEFAULT_TAX;
+    Object.assign(st, I18N.defaults(st.invLang));
     $('#f-comment').value = st.comment; $('#f-tax').value = st.tax;
     persist(); render();
   });
@@ -401,6 +396,26 @@
   bind('f-place', 'place'); bind('f-due', 'due', true); bind('f-comment', 'comment'); bind('f-tax', 'tax'); bind('f-sf', 'sf');
   $('#f-ips').checked = !!st.ips;
   $('#f-ips').addEventListener('change', (e) => { st.ips = e.target.checked; persist(); render(); });
-  renderPickers(); renderItems(); render();
+  // Jezik fakture: podrazumevani tekstovi prate jezik, ručno izmenjeni ostaju
+  $('#f-inv-lang').value = st.invLang;
+  $('#f-inv-lang').addEventListener('change', (e) => {
+    const from = I18N.defaults(st.invLang), to = I18N.defaults(e.target.value);
+    if (st.tax === from.tax) st.tax = to.tax;
+    if (st.comment === from.comment) st.comment = to.comment;
+    st.invLang = e.target.value;
+    $('#f-comment').value = st.comment; $('#f-tax').value = st.tax;
+    persist(); render();
+  });
+
+  // Jezik aplikacije
+  function applyLang() {
+    I18N.apply();
+    document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === I18N.lang)));
+    renderPickers(); renderItems(); render();
+    if (dlg.open) { $('#mgr-title').textContent = t(COLS[mgrCol].title); renderList(); $('#mgr-form').hidden = true; }
+  }
+  document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { I18N.setLang(b.dataset.lang); applyLang(); }));
+
+  applyLang();
   document.fonts?.ready.then(fitSheet);
 })();
