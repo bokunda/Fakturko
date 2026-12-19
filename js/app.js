@@ -169,7 +169,7 @@
         code: st.sf,
         purpose: 'Faktura ' + invoiceNo(),
       });
-      hint.hidden = ips.ok;
+      hint.hidden = ips.ok || !ac.number; // bez izabranog računa poruka samo smeta (prazna aplikacija)
       hint.textContent = ips.ok ? '' : t('ips.hidden', { errors: ips.errors.map((e) => t('ips.err.' + e)).join(', ') });
       if (ips.ok) qrHtml = `<div class="inv-qr">${IPS.svg(ips.text)}<div><b>IPS QR</b><span>${it_('inv.qr')}</span></div></div>`;
     } else hint.hidden = true;
