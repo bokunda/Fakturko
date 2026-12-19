@@ -34,6 +34,7 @@
     "creator": { "@type": "Organization", "name": "Bitcrafta", "url": "https://www.bitcrafta.com" }
   }
   </script>
+  <!-- analytics -->
   <link rel="stylesheet" href="css/fonts.css?v=dev">
   <link rel="stylesheet" href="css/style.css?v=dev">
 </head>
@@ -42,13 +43,13 @@
     <div class="brand">Fakturko<span data-i18n="app.tagline">generator faktura</span></div>
     <div class="topbar-actions">
       <div class="lang-switch" role="group" data-i18n-aria="app.lang">
-        <button type="button" data-lang="sr">SR</button><button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="sr" data-umami-event="app-language" data-umami-event-lang="sr">SR</button><button type="button" data-lang="en" data-umami-event="app-language" data-umami-event-lang="en">EN</button>
       </div>
-      <button class="btn ghost" id="btn-new" type="button" data-i18n="btn.new">Nova faktura</button>
-      <button class="btn ghost" id="btn-export" type="button" data-i18n="btn.export">Izvezi podatke</button>
+      <button class="btn ghost" id="btn-new" type="button" data-i18n="btn.new" data-umami-event="new-invoice">Nova faktura</button>
+      <button class="btn ghost" id="btn-export" type="button" data-i18n="btn.export" data-umami-event="export">Izvezi podatke</button>
       <label class="btn ghost" for="file-import" data-i18n="btn.import">Uvezi</label>
       <input type="file" id="file-import" accept="application/json" hidden>
-      <button class="btn primary" id="btn-print" type="button" data-i18n="btn.print">Štampaj / PDF</button>
+      <button class="btn primary" id="btn-print" type="button" data-i18n="btn.print" data-umami-event="print">Štampaj / PDF</button>
     </div>
   </header>
 
@@ -58,8 +59,8 @@
         <h1 data-i18n="welcome.title">Napravi fakturu za par minuta</h1>
         <p data-i18n="welcome.text">Dodaj svoje podatke (pružaoca usluga, račun i klijenta) i faktura je spremna za PDF. Možeš i da prvo pogledaš kako izgleda sa izmišljenim podacima.</p>
         <div class="welcome-actions">
-          <button type="button" class="btn primary small" id="btn-start" data-i18n="welcome.start">Dodaj svoje podatke</button>
-          <button type="button" class="btn ghost small" id="btn-example" data-i18n="welcome.example">Popuni primerom</button>
+          <button type="button" class="btn primary small" id="btn-start" data-i18n="welcome.start" data-umami-event="start-own-data">Dodaj svoje podatke</button>
+          <button type="button" class="btn ghost small" id="btn-example" data-i18n="welcome.example" data-umami-event="fill-example">Popuni primerom</button>
         </div>
         <p class="muted" data-i18n="privacy.short">Podaci ostaju u tvom pregledaču. Ništa se ne šalje na server.</p>
       </section>
@@ -127,13 +128,13 @@
       <p>Fakturko je alat za brzo pravljenje faktura za preduzetnike u Srbiji, pre svega za paušalce i one van sistema PDV-a. Jednom sačuvaš svoje podatke, klijente i usluge, a svaka sledeća faktura je par klikova: izabereš klijenta, upišeš iznos i sačuvaš PDF.</p>
       <div class="about-grid">
         <div><h3>IPS QR kod za plaćanje</h3><p>Na fakturi je QR kod po standardu Narodne banke Srbije. Klijent ga skenira u aplikaciji banke i plaća bez prepisivanja računa i iznosa.</p></div>
-        <div><h3>Podaci ostaju kod tebe</h3><p>Nema registracije ni naloga. Sve se čuva u tvom pregledaču, a rezervnu kopiju praviš izvozom u fajl.</p></div>
+        <div><h3>Podaci ostaju kod tebe</h3><p>Nema registracije, naloga ni kolačića. Podaci sa faktura se čuvaju samo u tvom pregledaču, a rezervnu kopiju praviš izvozom u fajl.</p></div>
         <div><h3>Srpski i engleski</h3><p>Fakturu za inostranog klijenta izdaješ na engleskom, a aplikaciju koristiš na jeziku koji ti odgovara.</p></div>
         <div><h3>Otvoren kod</h3><p>Fakturko je besplatan i otvorenog koda (MIT licenca). Možeš ga koristiti ovde ili postaviti na svoj server.</p></div>
       </div>
       <h2>Česta pitanja</h2>
       <details><summary>Da li je Fakturko besplatan?</summary><p>Da. Nema plaćenih paketa, ograničenja broja faktura ni reklama.</p></details>
-      <details><summary>Gde se čuvaju moji podaci?</summary><p>Samo u pregledaču u kom radiš (localStorage). Ne šalju se na server. Ako obrišeš podatke pregledača ili pređeš na drugi uređaj, prenesi ih preko „Izvezi podatke“ i „Uvezi“.</p></details>
+      <details><summary>Gde se čuvaju moji podaci?</summary><p>Samo u pregledaču u kom radiš (localStorage). Podaci sa faktura se ne šalju na server. Brojimo samo anonimne posete i klikove na glavna dugmad (Umami, bez kolačića, na našem serveru), da znamo koliko se alat koristi. Ako obrišeš podatke pregledača ili pređeš na drugi uređaj, prenesi ih preko „Izvezi podatke“ i „Uvezi“.</p></details>
       <details><summary>Da li faktura važi bez pečata i potpisa?</summary><p>Preduzetnici u Srbiji nisu obavezni da koriste pečat, a faktura može da sadrži napomenu da je važeća bez pečata i potpisa. Proveri sa svojim knjigovođom šta važi za tvoj slučaj.</p></details>
       <details><summary>Da li mi treba SEF (sistem elektronskih faktura)?</summary><p>Zavisi od toga da li si u sistemu PDV-a i kome izdaješ fakturu. Fakture prema državi i javnim preduzećima, kao i fakture koje izdaju PDV obveznici, po pravilu idu kroz SEF. Fakturko pravi PDF fakturu i ne šalje je na SEF. <a href="clanci/sef-e-fakture-preduzetnik.html">Više o tome</a>.</p></details>
       <details><summary>Koju šifru plaćanja da stavim?</summary><p>Podrazumevano je 221, koja se koristi za plaćanja robe i usluga. <a href="clanci/sifra-placanja-na-fakturi.html">Kako izabrati šifru plaćanja</a>.</p></details>
@@ -151,7 +152,7 @@
       <p>Fakturko makes invoices for sole proprietors in Serbia, especially those outside the VAT system. Save your details, clients and services once, and each new invoice takes a few clicks: pick the client, enter the amount and save the PDF.</p>
       <div class="about-grid">
         <div><h3>IPS QR payment code</h3><p>Each invoice carries a QR code in the National Bank of Serbia standard. Clients scan it in their banking app and pay without retyping anything.</p></div>
-        <div><h3>Your data stays with you</h3><p>No sign-up, no account. Everything is stored in your browser, and you back it up by exporting to a file.</p></div>
+        <div><h3>Your data stays with you</h3><p>No sign-up, no account, no cookies. Invoice data is stored only in your browser, and you back it up by exporting to a file. We count anonymous visits only (self-hosted Umami).</p></div>
         <div><h3>Serbian and English</h3><p>Issue invoices in English for foreign clients and use the app in whichever language suits you.</p></div>
         <div><h3>Open source</h3><p>Fakturko is free and open source (MIT). Use it here or host it on your own server.</p></div>
       </div>

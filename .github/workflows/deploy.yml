@@ -9,6 +9,7 @@ name: Deploy
 #   secrets.DEPLOY_KNOWN_HOSTS   izlaz `ssh-keyscan -t ed25519 <host>`
 #   vars.DEPLOY_ENABLED          true — bez toga workflow samo proveri kod (npr. u fork-ovima)
 #   vars.SITE_URL                adresa sajta (za proveru posle deploy-a, opciono)
+#   vars.UMAMI_WEBSITE_ID        opciono: Umami analitika (skripta na /stats/s.js, vidi README)
 
 on:
   push:
@@ -50,6 +51,17 @@ jobs:
 
       - name: Verzija fajlova (keš)
         run: sed -i "s/?v=dev/?v=${GITHUB_SHA::8}/g" index.html
+
+      - name: Analitika (Umami)
+        if: vars.UMAMI_WEBSITE_ID != ''
+        env:
+          WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          host=$(printf '%s' "$SITE_URL" | sed -E 's#^https?://##; s#/.*$##')
+          tag="<script defer src=\"/stats/s.js\" data-website-id=\"$WEBSITE_ID\" data-domains=\"$host\" data-do-not-track=\"true\" data-exclude-search=\"true\"></script>"
+          for f in index.html clanci/*.html; do sed -i "s#<!-- analytics -->#$tag#" "$f"; done
+          grep -c 'data-website-id' index.html
 
       - name: Pripremi SSH
         env:

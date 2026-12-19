@@ -254,6 +254,7 @@ def page(title, desc, url, body_html, jsonld, og_type='article'):
   <meta property="og:image" content="{SITE}og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>
+  <!-- analytics -->
   <link rel="stylesheet" href="../css/fonts.css">
   <link rel="stylesheet" href="../css/article.css">
 </head>

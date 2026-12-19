@@ -16,7 +16,7 @@ A simple invoice generator for sole proprietors (*preduzetnici*) in Serbia. Pick
 - **Print to PDF** through the browser. Text stays real, selectable text and Serbian characters (č, ć, š, đ, ž) work. The file name is suggested automatically (`agency_20261127_1.pdf`).
 - **Two languages**: Serbian and English, for both the app and the invoice. Default texts (VAT note, comment) follow the invoice language unless you edited them.
 - **Export and import** of all data as a JSON file, for backups.
-- No server, no accounts, no cookies, no third-party requests (fonts are self-hosted): data is stored in the browser's `localStorage`.
+- No server, no accounts, no cookies, no third-party requests (fonts are self-hosted): invoice data is stored in the browser's `localStorage`. Optional self-hosted Umami counts anonymous visits.
 - Backup reminder when you have issued invoices but have not exported your data for 30 days.
 
 ## Getting started
@@ -63,6 +63,8 @@ The repo includes an example setup for your own server (nginx + HTTP basic auth 
    `command="/usr/local/bin/fakturko-deploy",restrict ssh-ed25519 AAAA...`
 
 **CI/CD:** on every push to `main`, [.github/workflows/deploy.yml](.github/workflows/deploy.yml) checks the JS and deploys the app. The required secrets and variables are listed at the top of that file. Without the `DEPLOY_ENABLED=true` variable only the code check runs, so forks work with no extra setup.
+
+**Analytics (optional):** self-hosted Umami, no cookies, see [deploy/umami/](deploy/umami/README.md).
 
 Manual deploy: `SSH_TARGET=deploy@example.com SSH_KEY=~/.ssh/key sh deploy/deploy.sh`
 
