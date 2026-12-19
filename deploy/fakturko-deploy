@@ -1,0 +1,15 @@
+#!/bin/sh
+# Server: /usr/local/bin/fakturko-deploy
+# Prima tar.gz aplikacije na stdin i atomski zamenjuje /var/www/fakturko.
+# CI ključ u authorized_keys sme da pokrene SAMO ovu skriptu (command=..., restrict).
+set -eu
+ROOT=/var/www/fakturko
+rm -rf "$ROOT.new"
+mkdir -p "$ROOT.new"
+tar -xzf - -C "$ROOT.new"
+[ -f "$ROOT.new/index.html" ] || { echo "Nedostaje index.html, prekidam"; rm -rf "$ROOT.new"; exit 1; }
+rm -rf "$ROOT.old"
+[ -d "$ROOT" ] && mv "$ROOT" "$ROOT.old"
+mv "$ROOT.new" "$ROOT"
+chown -R www-data:www-data "$ROOT"
+echo "Deploy OK: $(ls "$ROOT" | tr '\n' ' ')"

@@ -1,0 +1,226 @@
+/* Layout: radna površina — forma levo, A4 list desno (živi pregled).
+   Faktura je uvek "papir" (svetla), aplikacija prati temu sistema. */
+:root {
+  --bg: #eef0f3;
+  --panel: #ffffff;
+  --ink: #161b22;
+  --muted: #5d6673;
+  --line: #d9dde3;
+  --accent: #1d4e6e;      /* tamnoplava "mastilo" */
+  --accent-ink: #ffffff;
+  --accent-soft: #e3edf3;
+  --danger: #b42318;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --radius: 8px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1318; --panel: #171c23; --ink: #e6e9ee; --muted: #949dab;
+    --line: #2a313b; --accent: #6fb0d6; --accent-ink: #0b1620; --accent-soft: #1c2c38;
+    --danger: #f97066; color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font-ui); }
+button, input, textarea, select { font: inherit; color: inherit; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px max(16px, 2vw);
+  background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 600; font-size: 17px; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 10px; }
+.brand span { font-weight: 400; font-size: 12px; color: var(--muted); }
+.topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 34px; padding: 0 14px; border-radius: var(--radius);
+  border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 500;
+  transition: background .15s, border-color .15s;
+}
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.small { height: 30px; padding: 0 10px; font-size: 13px; }
+.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-size: 13px; font-weight: 500; }
+.link:hover { text-decoration: underline; }
+.icon-btn {
+  width: 30px; height: 30px; border-radius: 6px; border: 1px solid transparent; background: none;
+  cursor: pointer; color: var(--muted); flex: none;
+}
+.icon-btn:hover:not(:disabled) { background: var(--accent-soft); color: var(--ink); }
+.icon-btn:disabled { opacity: .3; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Layout ---------- */
+.layout {
+  display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+  gap: 24px; padding: 20px max(16px, 2vw) 40px; align-items: start;
+}
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+.form-pane { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.group { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.group h2 { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.group-head { display: flex; justify-content: space-between; align-items: center; }
+
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 500; min-width: 0; }
+.field-row { display: flex; justify-content: space-between; align-items: baseline; }
+.field input, .field textarea {
+  width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--ink); font-size: 14px; font-weight: 400;
+}
+.field input.mono { font-family: var(--font-mono); font-size: 15px; font-weight: 500; }
+.field textarea { resize: vertical; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); }
+.hint { margin: 0; font-size: 12px; color: var(--danger); }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); background: var(--panel); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.span2 { grid-column: 1 / -1; }
+
+/* Pickers */
+.pickers { display: grid; gap: 8px; }
+.picker {
+  display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 10px; text-align: left;
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); cursor: pointer;
+}
+.picker:hover { border-color: var(--accent); }
+.picker-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+.picker-value { display: flex; flex-direction: column; min-width: 0; }
+.picker-value strong { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker-value small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker.empty { border-style: dashed; }
+.picker.empty em { color: var(--accent); font-style: normal; font-weight: 500; }
+
+/* Items */
+.items { display: flex; flex-direction: column; gap: 10px; }
+.item {
+  display: grid; grid-template-columns: 1fr 1fr 1.4fr 30px; gap: 8px; align-items: end;
+  padding-bottom: 10px; border-bottom: 1px dashed var(--line);
+}
+.item .span { grid-column: 1 / -1; }
+.item .del { grid-row: 2; grid-column: 4; }
+
+/* ---------- Preview ---------- */
+.preview-pane { position: sticky; top: 74px; min-width: 0; }
+.sheet-fit { width: 100%; max-width: 210mm; margin: 0 auto; }
+.sheet { transform-origin: top left; box-shadow: 0 1px 2px rgba(16,24,40,.08), 0 12px 32px rgba(16,24,40,.12); }
+
+/* ---------- Manager dialog ---------- */
+dialog { border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(560px, calc(100vw - 32px)); background: var(--panel); color: var(--ink); }
+dialog::backdrop { background: rgba(10, 14, 20, .45); }
+.mgr { display: flex; flex-direction: column; max-height: min(80vh, 720px); }
+.mgr-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 6px; }
+.mgr-head h3 { margin: 0; font-size: 16px; }
+.mgr-tools { display: flex; gap: 8px; padding: 6px 16px 10px; }
+.mgr-tools input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.mgr-list { list-style: none; margin: 0; padding: 0 8px 8px; overflow: auto; flex: 1 1 auto; min-height: 60px; }
+.mgr-list li { display: flex; align-items: center; gap: 4px; border-radius: 8px; padding-right: 4px; }
+.mgr-list li:hover, .mgr-list li.selected { background: var(--accent-soft); }
+.mgr-list li.selected .mgr-pick strong::after { content: " ✓"; color: var(--accent); }
+.mgr-pick { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 9px 10px; cursor: pointer; display: flex; flex-direction: column; }
+.mgr-pick small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mgr-empty { padding: 18px 10px; color: var(--muted); }
+.mgr-form { border-top: 1px solid var(--line); padding: 12px 16px 16px; display: grid; gap: 10px; overflow: auto; }
+.mgr-form h4 { margin: 0; font-size: 13px; }
+.mgr-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.logo-field { display: flex; align-items: center; gap: 12px; }
+.logo-prev { max-height: 36px; max-width: 200px; background: #fff; padding: 4px; border-radius: 4px; border: 1px solid var(--line); }
+
+/* =========================================================
+   FAKTURA (A4 papir) — namerno fiksne boje, ne zavise od teme
+   ========================================================= */
+.sheet {
+  --p-ink: #14181d; --p-muted: #636b76; --p-line: #dfe3e8; --p-soft: #f3f5f7; --p-accent: #1d4e6e;
+  width: 210mm; min-height: 297mm; padding: 18mm 18mm 14mm;
+  background: #fff; color: var(--p-ink);
+  font: 10pt/1.5 var(--font-ui);
+  display: flex; flex-direction: column;
+}
+.sheet .mono { font-family: var(--font-mono); }
+.inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.inv-logo img { height: 9mm; width: auto; display: block; margin-top: 2mm; }
+.inv-logo-text { font-size: 18pt; font-weight: 600; letter-spacing: .04em; }
+.inv-meta { margin: 0; display: grid; gap: 2px; padding-left: 6mm; border-left: 1px solid var(--p-ink); font-size: 9pt; }
+.inv-meta div { display: grid; grid-template-columns: 30mm auto; }
+.inv-meta dt { color: var(--p-muted); }
+.inv-meta dd { margin: 0; font-weight: 500; }
+
+.inv-title { margin: 12mm 0 8mm; display: flex; align-items: baseline; gap: 4mm; border-bottom: 2px solid var(--p-ink); padding-bottom: 3mm; }
+.inv-title span { font-size: 24pt; font-weight: 300; letter-spacing: -0.01em; }
+.inv-title strong { font-size: 20pt; font-weight: 500; color: var(--p-accent); }
+
+.inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+.inv-parties section { display: flex; flex-direction: column; gap: 1px; }
+.inv-parties h3, .inv-notes h4 {
+  margin: 0 0 2mm; font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--p-accent);
+}
+.inv-parties p { margin: 0; }
+.inv-party-name { font-weight: 600; margin-bottom: 1mm !important; }
+.kv { display: grid; grid-template-columns: 16mm auto; }
+.kv span:first-child { color: var(--p-muted); }
+.inv-missing { color: #b42318; font-style: italic; }
+
+.inv-items { width: 100%; border-collapse: collapse; margin-top: 10mm; }
+.inv-items th {
+  text-align: left; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .1em; color: var(--p-muted); font-weight: 600;
+  padding: 0 0 2.5mm; border-bottom: 1px solid var(--p-ink);
+}
+.inv-items td { padding: 3.5mm 0; border-bottom: 1px solid var(--p-line); font-variant-numeric: tabular-nums; }
+.inv-items th:nth-child(n+2), .inv-items td:nth-child(n+2) { text-align: right; width: 22mm; }
+.inv-items th:last-child, .inv-items td:last-child { width: 38mm; font-family: var(--font-mono); }
+.inv-items th:last-child { font-family: var(--font-ui); }
+
+.inv-total {
+  margin-top: 5mm; margin-left: auto; width: 92mm;
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--p-soft); color: var(--p-ink); padding: 3.5mm 5mm; border-radius: 2mm;
+}
+.inv-total span { font-size: 8pt; text-transform: uppercase; letter-spacing: .1em; color: var(--p-muted); font-weight: 600; }
+.inv-total strong { font-size: 16pt; font-weight: 600; }
+
+.inv-notes { margin-top: 9mm; display: grid; grid-template-columns: 1fr; gap: 5mm; font-size: 9pt; }
+.inv-notes p { margin: 0; }
+/* Plaćanje: račun i rok kao na uplatnici (iznos je već u Ukupno), napomena ispod */
+.inv-pay { border-top: 1px solid var(--p-ink); border-bottom: 1px solid var(--p-line); padding: 3mm 0 3.5mm; }
+.inv-pay-grid { display: grid; grid-template-columns: max-content max-content; margin: 0.5mm 0 3mm; }
+.inv-pay-grid > div { display: flex; flex-direction: column; gap: 1mm; padding: 0 8mm; border-left: 1px solid var(--p-line); }
+.inv-pay-grid > div:first-child { padding-left: 0; border-left: 0; }
+.inv-pay-grid span { font-size: 7.5pt; color: var(--p-muted); }
+.inv-pay-grid strong { font-size: 12pt; font-weight: 500; white-space: nowrap; color: var(--p-ink); }
+.inv-pay-grid > div:first-child strong { color: var(--p-accent); }
+.inv-pay-note { color: var(--p-muted); font-size: 8.5pt; }
+
+.inv-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; margin: 7mm 0 5mm; }
+.inv-qr { display: flex; align-items: center; gap: 4mm; max-width: 90mm; }
+.inv-qr svg { width: 27mm; height: 27mm; flex: none; display: block; }
+.inv-qr div { display: flex; flex-direction: column; gap: 1mm; font-size: 8pt; color: var(--p-muted); line-height: 1.35; }
+.inv-qr b { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .12em; color: var(--p-accent); font-weight: 600; }
+.inv-sign { margin-left: auto; width: 70mm; text-align: center; font-size: 9.5pt; }
+.inv-sign-line { border-bottom: 1px solid var(--p-ink); height: 12mm; margin-bottom: 1.5mm; }
+
+.inv-foot {
+  margin-top: auto; padding-top: 4mm; border-top: 1px solid var(--p-line);
+  display: flex; justify-content: space-between; font-size: 8pt; color: var(--p-muted);
+}
+
+/* ---------- Štampa: samo list ---------- */
+@page { size: A4; margin: 0; }
+@media print {
+  html, body { background: #fff; }
+  .topbar, .form-pane, dialog { display: none !important; }
+  .layout { display: block; padding: 0; }
+  .preview-pane { position: static; }
+  .sheet-fit { height: auto !important; max-width: none; }
+  .sheet { transform: none !important; box-shadow: none; height: 297mm; min-height: 0; overflow: hidden; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

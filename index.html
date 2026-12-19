@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fakturko</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Fakturko<span>generator faktura</span></div>
+    <div class="topbar-actions">
+      <button class="btn ghost" id="btn-new" type="button">Nova faktura</button>
+      <button class="btn ghost" id="btn-export" type="button">Izvezi podatke</button>
+      <label class="btn ghost" for="file-import">Uvezi</label>
+      <input type="file" id="file-import" accept="application/json" hidden>
+      <button class="btn primary" id="btn-print" type="button">Štampaj / PDF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <form class="form-pane" id="form" autocomplete="off" onsubmit="return false">
+      <section class="group">
+        <h2>Strane</h2>
+        <div class="pickers">
+          <button type="button" class="picker" data-col="agencies"><span class="picker-label">Agencija</span><span class="picker-value"></span></button>
+          <button type="button" class="picker" data-col="providers"><span class="picker-label">Pružalac usluga</span><span class="picker-value"></span></button>
+          <button type="button" class="picker" data-col="accounts"><span class="picker-label">Račun</span><span class="picker-value"></span></button>
+          <button type="button" class="picker" data-col="clients"><span class="picker-label">Klijent</span><span class="picker-value"></span></button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2>Faktura</h2>
+        <div class="grid2">
+          <label class="field span2">
+            <span class="field-row">Broj fakture <button type="button" class="link" id="btn-auto-no" hidden>vrati automatski</button></span>
+            <input type="text" id="f-number" class="mono">
+          </label>
+          <label class="field">Datum fakture<input type="date" id="f-date"></label>
+          <label class="field">Redni broj u danu<input type="number" id="f-seq" min="1" step="1"></label>
+          <label class="field">Datum prometa<input type="date" id="f-service-date"></label>
+          <label class="field">Mesto prometa<input type="text" id="f-place"></label>
+          <label class="field">Rok plaćanja (dana)<input type="number" id="f-due" min="0" step="1"></label>
+          <label class="field">Šifra plaćanja<input type="text" id="f-sf" inputmode="numeric" maxlength="3" class="mono"></label>
+          <label class="check span2"><input type="checkbox" id="f-ips"> IPS QR kod za plaćanje na fakturi</label>
+          <p class="hint span2" id="ips-hint" hidden></p>
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="group-head">
+          <h2>Stavke</h2>
+          <button type="button" class="link" data-col="services" id="btn-services">Sačuvane usluge</button>
+        </div>
+        <div id="items" class="items"></div>
+        <button type="button" class="btn ghost small" id="btn-add-item">+ Dodaj stavku</button>
+        <datalist id="services-list"></datalist>
+      </section>
+
+      <section class="group">
+        <h2>Napomene</h2>
+        <label class="field">Komentar / opis usluge<textarea id="f-comment" rows="2"></textarea></label>
+        <label class="field">Napomena o poreskom rešenju<textarea id="f-tax" rows="2"></textarea></label>
+        <button type="button" class="link" id="btn-reset">Vrati podrazumevane vrednosti</button>
+      </section>
+    </form>
+
+    <section class="preview-pane" aria-label="Pregled fakture">
+      <div class="sheet-fit" id="sheet-fit">
+        <article class="sheet" id="sheet"></article>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="manager">
+    <div class="mgr">
+      <div class="mgr-head">
+        <h3 id="mgr-title"></h3>
+        <button type="button" class="icon-btn" id="mgr-close" aria-label="Zatvori">✕</button>
+      </div>
+      <div class="mgr-tools">
+        <input type="search" id="mgr-search" placeholder="Pretraži…">
+        <button type="button" class="btn primary small" id="mgr-new">+ Novo</button>
+      </div>
+      <ul class="mgr-list" id="mgr-list"></ul>
+      <form class="mgr-form" id="mgr-form" hidden></form>
+    </div>
+  </dialog>
+
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/ips.js"></script>
+  <script src="js/config.example.js"></script>
+  <script src="js/config.js" onerror="this.remove()"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

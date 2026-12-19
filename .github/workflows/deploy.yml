@@ -1,0 +1,71 @@
+name: Deploy
+
+# Postavlja aplikaciju na sopstveni server preko SSH-a.
+# Potrebno u repou (Settings → Secrets and variables → Actions):
+#   secrets.DEPLOY_SSH_KEY       privatni ključ (na serveru ograničen na deploy/fakturko-deploy)
+#   secrets.FAKTURKO_CONFIG_JS   sadržaj js/config.js (lični podaci, opciono)
+#   secrets.DEPLOY_HOST          npr. deploy@primer.rs (secret, da se ne vidi u javnim logovima)
+#   secrets.DEPLOY_KNOWN_HOSTS   izlaz `ssh-keyscan -t ed25519 <host>`
+#   vars.DEPLOY_ENABLED          true — bez toga workflow samo proveri kod (npr. u fork-ovima)
+#   vars.SITE_URL                adresa sajta (za proveru posle deploy-a, opciono)
+
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "css/**", "js/**", "assets/**", ".github/workflows/deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Proveri JS sintaksu
+        run: for f in js/*.js js/vendor/*.js; do node --check "$f"; done
+
+  deploy:
+    needs: check
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Lična konfiguracija
+        env:
+          CONFIG_JS: ${{ secrets.FAKTURKO_CONFIG_JS }}
+        run: |
+          if [ -n "$CONFIG_JS" ]; then printf '%s\n' "$CONFIG_JS" > js/config.js; node --check js/config.js; fi
+
+      - name: Pripremi SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Deploy
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: tar -czf - index.html css js assets | ssh "$DEPLOY_HOST" /usr/local/bin/fakturko-deploy
+
+      - name: Provera sajta
+        if: vars.SITE_URL != ''
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL")
+          echo "HTTP $code"
+          case "$code" in 200|401) ;; *) exit 1 ;; esac

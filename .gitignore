@@ -1,0 +1,9 @@
+# Lični podaci (predefinisani pružalac, klijenti, račun, logo)
+js/config.js
+
+# Lokalna podešavanja
+.claude/
+
+# Lični logo i slike (u konfiguraciji su kao data: URI)
+assets/*
+!assets/.gitkeep
