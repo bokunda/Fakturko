@@ -23,3 +23,6 @@ SOFTWARE.
 ---
 js/vendor/qrcode.js: QR Code Generator for JavaScript, Copyright (c) 2009
 Kazuhiko Arase, MIT License.
+
+fonts/: IBM Plex Sans and IBM Plex Mono, Copyright © 2017 IBM Corp., SIL Open
+Font License 1.1 (see fonts/OFL.txt).

@@ -304,7 +304,7 @@
       st[PICK_KEY[mgrCol]] = id;
       if (mgrCol === 'providers') { const p = Store.get('providers', id); if (p?.place) { st.place = p.place; $('#f-place').value = p.place; } }
     }
-    persist(); renderPickers(); render(); dlg.close();
+    persist(); renderPickers(); render(); renderNotices(); dlg.close();
   }
 
   $('#mgr-list').addEventListener('click', (e) => {
@@ -350,7 +350,31 @@
     window.print();
     document.title = prev;
     if (!st.numberManual) Store.markIssued(st.date, st.seq);
+    renderNotices();
   });
+
+  $('#form').addEventListener('submit', (e) => e.preventDefault());
+
+  // Dobrodošlica (prazna aplikacija) i podsetnik za rezervnu kopiju
+  function renderNotices() {
+    $('#welcome').hidden = Store.list('providers').length > 0;
+    const last = Store.lastExport();
+    const stale = !last || Date.now() - new Date(last).getTime() > 30 * 864e5;
+    const show = Store.issuedCount() > 0 && stale;
+    $('#backup-note').hidden = !show;
+    if (show) $('#backup-text').textContent = last ? t('backup.old', { date: I18N.date(I18N.lang, last.slice(0, 10)) }) : t('backup.never');
+  }
+  $('#btn-start').addEventListener('click', () => { openManager('providers'); openForm(null); });
+  $('#btn-example').addEventListener('click', () => {
+    const ex = Store.loadExample();
+    const first = (col) => ex[col]?.[0]?.id || null;
+    Object.assign(st, { agencyId: first('agencies'), providerId: first('providers'), accountId: first('accounts'), clientId: first('clients') });
+    const p = Store.get('providers', st.providerId); if (p?.place) { st.place = p.place; $('#f-place').value = p.place; }
+    const svc = ex.services?.[0];
+    if (svc && !st.items.some((it) => it.name)) st.items = [{ name: svc.name, unit: svc.unit || '1', qty: 1, price: 120000 }];
+    persist(); renderPickers(); renderItems(); render(); renderNotices();
+  });
+  $('#btn-backup').addEventListener('click', () => $('#btn-export').click());
 
   $('#btn-export').addEventListener('click', () => {
     const a = document.createElement('a');
@@ -358,6 +382,7 @@
     a.download = `fakturko-backup-${today()}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
+    renderNotices();
   });
 
   $('#file-import').addEventListener('change', async (e) => {
@@ -411,7 +436,7 @@
   function applyLang() {
     I18N.apply();
     document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === I18N.lang)));
-    renderPickers(); renderItems(); render();
+    renderPickers(); renderItems(); render(); renderNotices();
     if (dlg.open) { $('#mgr-title').textContent = t(COLS[mgrCol].title); renderList(); $('#mgr-form').hidden = true; }
   }
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { I18N.setLang(b.dataset.lang); applyLang(); }));

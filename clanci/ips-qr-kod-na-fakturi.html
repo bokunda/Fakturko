@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>IPS QR kod na fakturi: šta je i zašto ga dodati | Fakturko</title>
+  <meta name="description" content="Šta je NBS IPS QR kod, koje podatke sadrži, kako ga klijent koristi za plaćanje i kako da ga dodaš na fakturu besplatno.">
+  <link rel="canonical" href="https://fakturko.bitcrafta.com/clanci/ips-qr-kod-na-fakturi.html">
+  <meta name="theme-color" content="#1d4e6e">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Fakturko">
+  <meta property="og:locale" content="sr_RS">
+  <meta property="og:url" content="https://fakturko.bitcrafta.com/clanci/ips-qr-kod-na-fakturi.html">
+  <meta property="og:title" content="IPS QR kod na fakturi: šta je i zašto ga dodati">
+  <meta property="og:description" content="Šta je NBS IPS QR kod, koje podatke sadrži, kako ga klijent koristi za plaćanje i kako da ga dodaš na fakturu besplatno.">
+  <meta property="og:image" content="https://fakturko.bitcrafta.com/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "IPS QR kod na fakturi: šta je i zašto ga dodati", "description": "Šta je NBS IPS QR kod, koje podatke sadrži, kako ga klijent koristi za plaćanje i kako da ga dodaš na fakturu besplatno.", "inLanguage": "sr", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://fakturko.bitcrafta.com/clanci/ips-qr-kod-na-fakturi.html", "image": "https://fakturko.bitcrafta.com/og-image.png", "author": {"@type": "Organization", "name": "Bitcrafta", "url": "https://www.bitcrafta.com"}, "publisher": {"@type": "Organization", "name": "Bitcrafta", "url": "https://www.bitcrafta.com"}}</script>
+  <link rel="stylesheet" href="../css/fonts.css">
+  <link rel="stylesheet" href="../css/article.css">
+</head>
+<body>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="../"><img src="../favicon.svg" alt="">Fakturko</a>
+    <a class="cta-small" href="../">Napravi fakturu</a>
+  </div></header>
+  <main class="wrap">
+    <nav class="crumbs"><a href="../">Fakturko</a> / <a href="./">Članci</a></nav>
+    <article>
+      <h1>IPS QR kod na fakturi: šta je i zašto ga dodati</h1>
+      <p class="lede">IPS QR kod pretvara uplatu fakture u jedan sken: klijent ga uslika u aplikaciji banke i nalog je popunjen. Evo kako radi i šta treba da sadrži.</p>
+      <p class="meta">Objavljeno 19. decembar 2026.</p>
+
+<p>IPS je sistem Narodne banke Srbije za instant plaćanja. Novac stiže za par sekundi, bilo kog dana i u bilo koje doba. NBS je propisala i standard za QR kod koji nosi podatke za plaćanje. Kad je takav kod na fakturi, klijent ne mora da prepisuje broj računa, iznos i poziv na broj, pa nema ni grešaka pri prepisivanju.</p>
+
+<h2>Šta sadrži IPS QR kod</h2>
+<p>Kod je običan tekst sa poljima odvojenim uspravnom crtom. Za račune i fakture koristi se oznaka <code>K:PR</code>. Primer:</p>
+<pre>K:PR|V:01|C:1|R:160000000012345654|N:Petar Petrović PR Primer, Beograd|I:RSD120000,00|P:PRIMER KLIJENT DOO|SF:221|S:Faktura 20261219/1</pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Polje</th><th>Značenje</th></tr></thead>
+<tbody>
+<tr><td>K:PR</td><td>Vrsta koda: račun ili faktura.</td></tr>
+<tr><td>V:01</td><td>Verzija standarda.</td></tr>
+<tr><td>C:1</td><td>Znakovni skup (UTF-8), pa rade i slova č, ć, š, đ, ž.</td></tr>
+<tr><td>R:</td><td>Račun primaoca, 18 cifara bez crtica. Srednji deo se dopunjuje nulama do 13 cifara.</td></tr>
+<tr><td>N:</td><td>Naziv i adresa primaoca, najviše 70 znakova.</td></tr>
+<tr><td>I:</td><td>Valuta i iznos, sa decimalnim zarezom, npr. <code>RSD120000,00</code>.</td></tr>
+<tr><td>P:</td><td>Platilac (opciono).</td></tr>
+<tr><td>SF:</td><td><a href="sifra-placanja-na-fakturi.html">Šifra plaćanja</a>, tri cifre.</td></tr>
+<tr><td>S:</td><td>Svrha plaćanja (opciono).</td></tr>
+</tbody></table></div>
+
+<h2>Zašto se isplati</h2>
+<ul>
+<li><b>Brže plaćanje.</b> Klijentu je dovoljno da skenira kod i potvrdi nalog. Fakture koje se lako plaćaju se ređe zaborave.</li>
+<li><b>Manje grešaka.</b> Pogrešna cifra u računu ili iznosu je najčešći razlog zašto uplata kasni ili se vraća.</li>
+<li><b>Ništa ne košta.</b> Kod je samo tekst po javnom standardu NBS-a. Ne treba ti ugovor sa bankom ni posebna usluga.</li>
+</ul>
+
+<h2>Na šta da paziš</h2>
+<ul>
+<li><b>Kontrolni broj računa.</b> Poslednje dve cifre računa su kontrolni broj (MOD 97). Ako ne odgovara, aplikacija banke odbija kod. Pre štampe proveri da je račun prepisan tačno.</li>
+<li><b>Dužina naziva.</b> Pun naziv preduzetnika često ima više od 70 znakova. Za QR kod koristi skraćeni naziv sa mestom, npr. „Petar Petrović PR Primer, Beograd“.</li>
+<li><b>Iznos veći od nule.</b> Kod za fakturu bez iznosa nema smisla. Ako je usluga besplatna, isključi QR.</li>
+<li><b>Samo dinari.</b> IPS je domaći sistem, pa kod radi za uplate u dinarima sa računa u Srbiji. <a href="faktura-za-inostranog-klijenta.html">Klijentu iz inostranstva</a> ne pomaže.</li>
+</ul>
+
+<h2>Kako da dodaš IPS QR na fakturu</h2>
+<p><a href="../">Fakturko</a> dodaje IPS QR kod na svaku fakturu u dinarima. Naziv primaoca, račun, iznos, klijenta i šifru plaćanja uzima sa same fakture, a kao svrhu upisuje broj fakture. Pre prikaza proverava kontrolni broj računa, dužinu naziva i šifru plaćanja. Ako nešto ne valja, umesto koda se prikaže poruka šta treba ispraviti, pa ne možeš da pošalješ kod koji banka ne prihvata. Sve se radi u pregledaču, bez slanja podataka bilo kome.</p>
+
+      <div class="cta"><p><b>Napravi fakturu za par minuta.</b> Besplatno, bez registracije, sa IPS QR kodom. Podaci ostaju u tvom pregledaču.</p><a class="btn" href="../">Otvori Fakturko</a></div>
+      <div class="related"><b>Pročitaj i:</b><ul><li><a href="sifra-placanja-na-fakturi.html">Šifra plaćanja na fakturi: 221, 289 i ostale</a></li><li><a href="kako-napraviti-fakturu-preduzetnik.html">Kako napraviti fakturu kao preduzetnik: šta sve mora da piše</a></li></ul></div>
+    </article>
+  </main>
+  <footer class="foot"><div class="foot-inner">
+    <span>Fakturko ne zamenjuje knjigovođu. Članci su opšte informacije, a ne pravni ili poreski savet.</span>
+    <span><a href="./">Svi članci</a> · <a href="https://github.com/bokunda/Fakturko" rel="noopener">GitHub</a> · Napravio <a href="https://www.bitcrafta.com" rel="noopener"><b>Bitcrafta</b></a></span>
+  </div></footer>
+</body>
+</html>

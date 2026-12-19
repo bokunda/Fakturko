@@ -3,11 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fakturko</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap">
-  <link rel="stylesheet" href="css/style.css">
+  <title>Fakturko: besplatan generator faktura za preduzetnike, sa IPS QR kodom</title>
+  <meta name="description" content="Napravi fakturu za par minuta: sačuvani klijenti i usluge, NBS IPS QR kod za plaćanje i PDF. Besplatno, bez registracije. Podaci ostaju u tvom pregledaču.">
+  <link rel="canonical" href="https://fakturko.bitcrafta.com/">
+  <meta name="theme-color" content="#1d4e6e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fakturko">
+  <meta property="og:locale" content="sr_RS">
+  <meta property="og:url" content="https://fakturko.bitcrafta.com/">
+  <meta property="og:title" content="Fakturko: besplatan generator faktura za preduzetnike">
+  <meta property="og:description" content="Sačuvani klijenti i usluge, NBS IPS QR kod i PDF za par minuta. Bez registracije, podaci ostaju kod tebe.">
+  <meta property="og:image" content="https://fakturko.bitcrafta.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Fakturko",
+    "url": "https://fakturko.bitcrafta.com/",
+    "description": "Besplatan generator faktura za preduzetnike u Srbiji, sa NBS IPS QR kodom za plaćanje i štampom u PDF.",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any (web browser)",
+    "inLanguage": ["sr", "en"],
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "RSD" },
+    "creator": { "@type": "Organization", "name": "Bitcrafta", "url": "https://www.bitcrafta.com" }
+  }
+  </script>
+  <link rel="stylesheet" href="css/fonts.css?v=dev">
+  <link rel="stylesheet" href="css/style.css?v=dev">
 </head>
 <body>
   <header class="topbar">
@@ -25,7 +53,20 @@
   </header>
 
   <main class="layout">
-    <form class="form-pane" id="form" autocomplete="off" onsubmit="return false">
+    <form class="form-pane" id="form" autocomplete="off">
+      <section class="group welcome" id="welcome" hidden>
+        <h1 data-i18n="welcome.title">Napravi fakturu za par minuta</h1>
+        <p data-i18n="welcome.text">Dodaj svoje podatke (pružaoca usluga, račun i klijenta) i faktura je spremna za PDF. Možeš i da prvo pogledaš kako izgleda sa izmišljenim podacima.</p>
+        <div class="welcome-actions">
+          <button type="button" class="btn primary small" id="btn-start" data-i18n="welcome.start">Dodaj svoje podatke</button>
+          <button type="button" class="btn ghost small" id="btn-example" data-i18n="welcome.example">Popuni primerom</button>
+        </div>
+        <p class="muted" data-i18n="privacy.short">Podaci ostaju u tvom pregledaču. Ništa se ne šalje na server.</p>
+      </section>
+      <div class="notice" id="backup-note" hidden>
+        <span id="backup-text"></span>
+        <button type="button" class="link" id="btn-backup" data-i18n="backup.now">Izvezi sada</button>
+      </div>
       <section class="group">
         <h2 data-i18n="sec.parties">Strane</h2>
         <div class="pickers">
@@ -80,6 +121,53 @@
     </section>
   </main>
 
+  <section class="about" id="o-aplikaciji">
+    <div class="about-inner" lang="sr-Latn">
+      <h2>Besplatan generator faktura za preduzetnike</h2>
+      <p>Fakturko je alat za brzo pravljenje faktura za preduzetnike u Srbiji, pre svega za paušalce i one van sistema PDV-a. Jednom sačuvaš svoje podatke, klijente i usluge, a svaka sledeća faktura je par klikova: izabereš klijenta, upišeš iznos i sačuvaš PDF.</p>
+      <div class="about-grid">
+        <div><h3>IPS QR kod za plaćanje</h3><p>Na fakturi je QR kod po standardu Narodne banke Srbije. Klijent ga skenira u aplikaciji banke i plaća bez prepisivanja računa i iznosa.</p></div>
+        <div><h3>Podaci ostaju kod tebe</h3><p>Nema registracije ni naloga. Sve se čuva u tvom pregledaču, a rezervnu kopiju praviš izvozom u fajl.</p></div>
+        <div><h3>Srpski i engleski</h3><p>Fakturu za inostranog klijenta izdaješ na engleskom, a aplikaciju koristiš na jeziku koji ti odgovara.</p></div>
+        <div><h3>Otvoren kod</h3><p>Fakturko je besplatan i otvorenog koda (MIT licenca). Možeš ga koristiti ovde ili postaviti na svoj server.</p></div>
+      </div>
+      <h2>Česta pitanja</h2>
+      <details><summary>Da li je Fakturko besplatan?</summary><p>Da. Nema plaćenih paketa, ograničenja broja faktura ni reklama.</p></details>
+      <details><summary>Gde se čuvaju moji podaci?</summary><p>Samo u pregledaču u kom radiš (localStorage). Ne šalju se na server. Ako obrišeš podatke pregledača ili pređeš na drugi uređaj, prenesi ih preko „Izvezi podatke“ i „Uvezi“.</p></details>
+      <details><summary>Da li faktura važi bez pečata i potpisa?</summary><p>Preduzetnici u Srbiji nisu obavezni da koriste pečat, a faktura može da sadrži napomenu da je važeća bez pečata i potpisa. Proveri sa svojim knjigovođom šta važi za tvoj slučaj.</p></details>
+      <details><summary>Da li mi treba SEF (sistem elektronskih faktura)?</summary><p>Zavisi od toga da li si u sistemu PDV-a i kome izdaješ fakturu. Fakture prema državi i javnim preduzećima, kao i fakture koje izdaju PDV obveznici, po pravilu idu kroz SEF. Fakturko pravi PDF fakturu i ne šalje je na SEF. <a href="clanci/sef-e-fakture-preduzetnik.html">Više o tome</a>.</p></details>
+      <details><summary>Koju šifru plaćanja da stavim?</summary><p>Podrazumevano je 221, koja se koristi za plaćanja robe i usluga. <a href="clanci/sifra-placanja-na-fakturi.html">Kako izabrati šifru plaćanja</a>.</p></details>
+      <h2>Članci</h2>
+      <ul class="article-list">
+        <li><a href="clanci/kako-napraviti-fakturu-preduzetnik.html">Kako napraviti fakturu kao preduzetnik: šta sve mora da piše</a></li>
+        <li><a href="clanci/ips-qr-kod-na-fakturi.html">IPS QR kod na fakturi: šta je i zašto ga dodati</a></li>
+        <li><a href="clanci/faktura-za-inostranog-klijenta.html">Faktura za inostranog klijenta: na šta da paziš</a></li>
+        <li><a href="clanci/sifra-placanja-na-fakturi.html">Šifra plaćanja na fakturi: 221, 289 i ostale</a></li>
+        <li><a href="clanci/sef-e-fakture-preduzetnik.html">SEF i e-fakture: kada preduzetniku ne treba PDF</a></li>
+      </ul>
+    </div>
+    <div class="about-inner" lang="en">
+      <h2>Free invoice generator for Serbian sole proprietors</h2>
+      <p>Fakturko makes invoices for sole proprietors in Serbia, especially those outside the VAT system. Save your details, clients and services once, and each new invoice takes a few clicks: pick the client, enter the amount and save the PDF.</p>
+      <div class="about-grid">
+        <div><h3>IPS QR payment code</h3><p>Each invoice carries a QR code in the National Bank of Serbia standard. Clients scan it in their banking app and pay without retyping anything.</p></div>
+        <div><h3>Your data stays with you</h3><p>No sign-up, no account. Everything is stored in your browser, and you back it up by exporting to a file.</p></div>
+        <div><h3>Serbian and English</h3><p>Issue invoices in English for foreign clients and use the app in whichever language suits you.</p></div>
+        <div><h3>Open source</h3><p>Fakturko is free and open source (MIT). Use it here or host it on your own server.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <span data-i18n="privacy.short">Podaci ostaju u tvom pregledaču. Ništa se ne šalje na server.</span>
+    <span data-i18n="disclaimer">Fakturko ne zamenjuje knjigovođu. Proveri da li tvoje fakture moraju da idu kroz SEF.</span>
+    <nav>
+      <a href="clanci/" data-i18n="foot.articles">Članci</a>
+      <a href="https://github.com/bokunda/Fakturko" rel="noopener" target="_blank">GitHub</a>
+      <a href="https://www.bitcrafta.com" rel="noopener" target="_blank" class="powered"><span data-i18n="foot.powered">Napravio</span> <b>Bitcrafta</b></a>
+    </nav>
+  </footer>
+
   <dialog id="manager">
     <div class="mgr">
       <div class="mgr-head">
@@ -95,12 +183,12 @@
     </div>
   </dialog>
 
-  <script src="js/vendor/qrcode.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/ips.js"></script>
-  <script src="js/config.example.js"></script>
-  <script src="js/config.js" onerror="this.remove()"></script>
-  <script src="js/store.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/vendor/qrcode.js?v=dev"></script>
+  <script src="js/i18n.js?v=dev"></script>
+  <script src="js/ips.js?v=dev"></script>
+  <script src="js/config.example.js?v=dev"></script>
+  <script src="js/config.js?v=dev"></script>
+  <script src="js/store.js?v=dev"></script>
+  <script src="js/app.js?v=dev"></script>
 </body>
 </html>

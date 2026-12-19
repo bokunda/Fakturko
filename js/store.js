@@ -4,7 +4,7 @@
 (function () {
   const KEY = 'fakturko:v1';
 
-  // Predefinisani podaci dolaze iz js/config.js (ili js/config.example.js) — vidi README.
+  // Predefinisani podaci dolaze samo iz js/config.js (sopstvena instanca). Javni sajt kreće prazan.
   const SEED = (window.FAKTURKO_CONFIG && window.FAKTURKO_CONFIG.seed) || {};
 
   // Povećaj kada dodaš nove predefinisane stavke — dodaju se i postojećim korisnicima
@@ -79,7 +79,19 @@
     },
     getDraft: () => db.draft,
     setDraft(d) { db.draft = d; save(); },
-    exportJSON: () => JSON.stringify(db, null, 2),
+    exportJSON() { db.lastExport = new Date().toISOString(); save(); return JSON.stringify(db, null, 2); },
+    lastExport: () => db.lastExport || null,
+    issuedCount: () => Object.values(db.issued || {}).reduce((a, b) => a + b, 0),
+    // „Popuni primerom“: dodaje izmišljene podatke (bez duplikata po id-ju)
+    loadExample() {
+      const ex = (window.FAKTURKO_EXAMPLE && window.FAKTURKO_EXAMPLE.seed) || {};
+      for (const [col, items] of Object.entries(ex)) {
+        db[col] = db[col] || [];
+        for (const it of items) if (!db[col].some((x) => x.id === it.id)) db[col].push(structuredClone(it));
+      }
+      save();
+      return ex;
+    },
     importJSON(text) {
       const data = JSON.parse(text);
       if (!data || typeof data !== 'object' || !Array.isArray(data.providers)) throw new Error(I18N.t('err.badFile'));

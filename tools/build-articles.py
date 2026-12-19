@@ -1,0 +1,308 @@
+"""Generiše clanci/*.html, clanci/index.html, sitemap.xml i robots.txt.
+Pokretanje iz korena repoa:  python tools/build-articles.py
+Članci se pišu ovde (lista A), a HTML se generiše i komituje."""
+import json, os, html
+
+SITE = 'https://fakturko.bitcrafta.com/'
+DATE = '2026-12-19'
+DATE_SR = '19. decembar 2026.'
+
+A = []
+
+A.append(dict(
+slug='kako-napraviti-fakturu-preduzetnik',
+title='Kako napraviti fakturu kao preduzetnik: šta sve mora da piše',
+desc='Koji podaci idu na fakturu preduzetnika van sistema PDV-a, kako da numerišeš fakture i koje greške najčešće vraćaju fakturu na ispravku.',
+lede='Faktura je kratak dokument, ali svaki podatak na njoj ima svrhu. Evo šta preduzetnik van sistema PDV-a stavlja na fakturu i kako da je napraviš za par minuta.',
+body='''
+<p>Ako si preduzetnik, paušalac ili na knjigama, i nisi u sistemu PDV-a, faktura ti služi kao dokaz da si izvršio uslugu i osnov po kom te klijent plaća. Klijentov knjigovođa će je proknjižiti, a banka je ponekad traži kad stigne uplata iz inostranstva. Zato je važno da sadrži sve podatke i da je numerisana bez rupa.</p>
+
+<h2>Podaci koje faktura treba da sadrži</h2>
+<h3>O tebi (pružaocu usluge)</h3>
+<ul>
+<li><b>Pun naziv preduzetnika</b>, onako kako piše u rešenju APR-a, na primer „Petar Petrović PR Računarsko programiranje Primer Beograd“.</li>
+<li><b>Adresa sedišta.</b></li>
+<li><b>PIB</b> (poreski identifikacioni broj) i <b>MB</b> (matični broj).</li>
+<li><b>Broj tekućeg računa</b> na koji klijent uplaćuje.</li>
+<li>Kontakt (telefon, email) nije obavezan, ali olakšava klijentu da te pronađe.</li>
+</ul>
+<h3>O klijentu</h3>
+<ul>
+<li>Naziv firme, adresa, PIB i MB. Ako je klijent fizičko lice, dovoljni su ime i adresa.</li>
+</ul>
+<h3>O samoj fakturi</h3>
+<ul>
+<li><b>Broj fakture</b>, jedinstven i u kontinuitetu.</li>
+<li><b>Datum izdavanja</b> i <b>datum prometa</b> (kada je usluga izvršena), kao i <b>mesto prometa</b>.</li>
+<li><b>Opis usluge</b>, jedinica mere, količina, cena i iznos.</li>
+<li><b>Ukupan iznos za uplatu</b> i valuta.</li>
+<li><b>Rok plaćanja.</b></li>
+<li><b>Napomena o PDV-u.</b> Preduzetnik koji nije u sistemu PDV-a ne obračunava PDV i to navodi na fakturi, obično ovako: „Po osnovu Zakona o PDV-u, član 33, stav 1, preduzetnik nije u sistemu PDV-a.“</li>
+</ul>
+<p class="note">Tačan spisak zavisi od tvog statusa i od propisa koji važe u trenutku izdavanja. Kad praviš šablon, pokaži ga jednom svom knjigovođi. Posle toga ga samo koristiš.</p>
+
+<h2>Kako da numerišeš fakture</h2>
+<p>Najvažnije je da brojevi idu redom i da nijedan ne nedostaje. Često se koristi format <code>redni broj/godina</code> (npr. <code>12/2026</code>) ili format sa datumom, <code>YYYYMMDD/N</code>, gde je N redni broj fakture izdate tog dana (npr. <code>20261127/1</code>). Drugi format odmah pokazuje kad je faktura izdata, i ne moraš da pamtiš poslednji broj iz prošlog meseca.</p>
+<p>Ako pogrešiš na izdatoj fakturi, ne briši je i ne koristi isti broj za drugu. Dogovori se sa klijentom i knjigovođom: obično se izdaje knjižno odobrenje ili nova faktura uz storno stare.</p>
+
+<h2>Da li su potrebni pečat i potpis?</h2>
+<p>Preduzetnici i firme u Srbiji više nisu obavezni da koriste pečat. Na fakturi se često piše napomena „Faktura je važeća bez pečata i potpisa“. Ako klijent iz nekog razloga traži potpis, potpiši odštampanu fakturu ili PDF.</p>
+
+<h2>Najčešće greške</h2>
+<ul>
+<li>Skraćen ili pogrešan naziv preduzetnika, koji se ne slaže sa APR-om.</li>
+<li>Pogrešan PIB klijenta, zbog kog njihov knjigovođa vraća fakturu.</li>
+<li>Pogrešan broj računa ili pogrešna cifra u kontrolnom broju, pa uplata ne prolazi.</li>
+<li>Nedostaje datum prometa ili napomena o PDV-u.</li>
+<li>Preskočen broj fakture ili dva puta isti broj.</li>
+</ul>
+
+<h2>Kako to izgleda u Fakturku</h2>
+<p>U <a href="../">Fakturku</a> jednom uneseš svoje podatke, račun i klijente, a oni ostaju sačuvani u pregledaču. Za svaku novu fakturu izabereš klijenta, upišeš iznos i dobiješ A4 fakturu sa svim poljima iz ovog spiska, brojem po formatu <code>YYYYMMDD/N</code> i napomenom o PDV-u. Aplikacija proverava kontrolni broj računa i na fakturu dodaje <a href="ips-qr-kod-na-fakturi.html">IPS QR kod</a>, pa klijent plaća bez prepisivanja.</p>
+''',
+related=['ips-qr-kod-na-fakturi', 'sef-e-fakture-preduzetnik'],
+))
+
+A.append(dict(
+slug='ips-qr-kod-na-fakturi',
+title='IPS QR kod na fakturi: šta je i zašto ga dodati',
+desc='Šta je NBS IPS QR kod, koje podatke sadrži, kako ga klijent koristi za plaćanje i kako da ga dodaš na fakturu besplatno.',
+lede='IPS QR kod pretvara uplatu fakture u jedan sken: klijent ga uslika u aplikaciji banke i nalog je popunjen. Evo kako radi i šta treba da sadrži.',
+body='''
+<p>IPS je sistem Narodne banke Srbije za instant plaćanja. Novac stiže za par sekundi, bilo kog dana i u bilo koje doba. NBS je propisala i standard za QR kod koji nosi podatke za plaćanje. Kad je takav kod na fakturi, klijent ne mora da prepisuje broj računa, iznos i poziv na broj, pa nema ni grešaka pri prepisivanju.</p>
+
+<h2>Šta sadrži IPS QR kod</h2>
+<p>Kod je običan tekst sa poljima odvojenim uspravnom crtom. Za račune i fakture koristi se oznaka <code>K:PR</code>. Primer:</p>
+<pre>K:PR|V:01|C:1|R:160000000012345654|N:Petar Petrović PR Primer, Beograd|I:RSD120000,00|P:PRIMER KLIJENT DOO|SF:221|S:Faktura 20261219/1</pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Polje</th><th>Značenje</th></tr></thead>
+<tbody>
+<tr><td>K:PR</td><td>Vrsta koda: račun ili faktura.</td></tr>
+<tr><td>V:01</td><td>Verzija standarda.</td></tr>
+<tr><td>C:1</td><td>Znakovni skup (UTF-8), pa rade i slova č, ć, š, đ, ž.</td></tr>
+<tr><td>R:</td><td>Račun primaoca, 18 cifara bez crtica. Srednji deo se dopunjuje nulama do 13 cifara.</td></tr>
+<tr><td>N:</td><td>Naziv i adresa primaoca, najviše 70 znakova.</td></tr>
+<tr><td>I:</td><td>Valuta i iznos, sa decimalnim zarezom, npr. <code>RSD120000,00</code>.</td></tr>
+<tr><td>P:</td><td>Platilac (opciono).</td></tr>
+<tr><td>SF:</td><td><a href="sifra-placanja-na-fakturi.html">Šifra plaćanja</a>, tri cifre.</td></tr>
+<tr><td>S:</td><td>Svrha plaćanja (opciono).</td></tr>
+</tbody></table></div>
+
+<h2>Zašto se isplati</h2>
+<ul>
+<li><b>Brže plaćanje.</b> Klijentu je dovoljno da skenira kod i potvrdi nalog. Fakture koje se lako plaćaju se ređe zaborave.</li>
+<li><b>Manje grešaka.</b> Pogrešna cifra u računu ili iznosu je najčešći razlog zašto uplata kasni ili se vraća.</li>
+<li><b>Ništa ne košta.</b> Kod je samo tekst po javnom standardu NBS-a. Ne treba ti ugovor sa bankom ni posebna usluga.</li>
+</ul>
+
+<h2>Na šta da paziš</h2>
+<ul>
+<li><b>Kontrolni broj računa.</b> Poslednje dve cifre računa su kontrolni broj (MOD 97). Ako ne odgovara, aplikacija banke odbija kod. Pre štampe proveri da je račun prepisan tačno.</li>
+<li><b>Dužina naziva.</b> Pun naziv preduzetnika često ima više od 70 znakova. Za QR kod koristi skraćeni naziv sa mestom, npr. „Petar Petrović PR Primer, Beograd“.</li>
+<li><b>Iznos veći od nule.</b> Kod za fakturu bez iznosa nema smisla. Ako je usluga besplatna, isključi QR.</li>
+<li><b>Samo dinari.</b> IPS je domaći sistem, pa kod radi za uplate u dinarima sa računa u Srbiji. <a href="faktura-za-inostranog-klijenta.html">Klijentu iz inostranstva</a> ne pomaže.</li>
+</ul>
+
+<h2>Kako da dodaš IPS QR na fakturu</h2>
+<p><a href="../">Fakturko</a> dodaje IPS QR kod na svaku fakturu u dinarima. Naziv primaoca, račun, iznos, klijenta i šifru plaćanja uzima sa same fakture, a kao svrhu upisuje broj fakture. Pre prikaza proverava kontrolni broj računa, dužinu naziva i šifru plaćanja. Ako nešto ne valja, umesto koda se prikaže poruka šta treba ispraviti, pa ne možeš da pošalješ kod koji banka ne prihvata. Sve se radi u pregledaču, bez slanja podataka bilo kome.</p>
+''',
+related=['sifra-placanja-na-fakturi', 'kako-napraviti-fakturu-preduzetnik'],
+))
+
+A.append(dict(
+slug='faktura-za-inostranog-klijenta',
+title='Faktura za inostranog klijenta: na šta da paziš',
+desc='Kako da izdaš fakturu stranom klijentu kao preduzetnik iz Srbije: jezik fakture, PDV napomena, valuta, devizni račun i podaci za međunarodnu uplatu.',
+lede='Mnogi preduzetnici iz Srbije rade za klijente iz inostranstva. Faktura je ista po strukturi, ali nekoliko detalja mora biti drugačije.',
+body='''
+<p>Ako radiš za firmu iz EU, SAD ili druge zemlje, i dalje izdaješ fakturu kao preduzetnik iz Srbije. Razlika je u jeziku, valuti i načinu plaćanja. Klijent mora da razume šta plaća, a banka da zna gde da pošalje novac.</p>
+
+<h2>Jezik: engleski ili dvojezično</h2>
+<p>Stranom klijentu fakturu najčešće šalješ na engleskom. Neki preduzetnici prave dvojezične fakture, srpski i engleski na istom dokumentu, da bi ista faktura služila i klijentu i tvom knjigovođi. Pitaj knjigovođu da li mu je dovoljna faktura na engleskom.</p>
+<p>Osnovni pojmovi na engleskom:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Srpski</th><th>Engleski</th></tr></thead>
+<tbody>
+<tr><td>Faktura</td><td>Invoice</td></tr>
+<tr><td>Datum prometa</td><td>Date of supply</td></tr>
+<tr><td>Mesto prometa</td><td>Place of supply</td></tr>
+<tr><td>Pružalac usluga</td><td>Service provider</td></tr>
+<tr><td>PIB / MB</td><td>Tax ID / Registration No.</td></tr>
+<tr><td>Rok plaćanja</td><td>Due date / Payment terms</td></tr>
+<tr><td>Ukupno za uplatu</td><td>Total due</td></tr>
+</tbody></table></div>
+
+<h2>PDV napomena</h2>
+<p>Ako nisi u sistemu PDV-a, ne obračunavaš PDV ni stranom klijentu. To treba da piše i na engleskoj fakturi, npr. „Not subject to VAT: the sole proprietor is not registered for VAT under Article 33(1) of the Serbian VAT Act.“ Klijentima iz EU ta rečenica govori da na fakturu ne treba dodavati srpski PDV. Kako će oni sami prijaviti uslugu kod svoje poreske uprave, njihova je stvar.</p>
+
+<h2>Valuta i plaćanje</h2>
+<p>Uplate iz inostranstva najčešće stižu u evrima ili dolarima, na <b>devizni račun</b> u tvojoj banci. Na fakturi za takvu uplatu treba da budu:</p>
+<ul>
+<li><b>IBAN</b> tvog deviznog računa (počinje sa <code>RS35…</code>),</li>
+<li><b>SWIFT/BIC</b> kod tvoje banke,</li>
+<li>naziv i adresa banke,</li>
+<li>valuta i iznos u toj valuti.</li>
+</ul>
+<p>Banka će ti obično tražiti fakturu ili ugovor kao osnov uplate, pa je sačuvaj u PDF-u. <a href="ips-qr-kod-na-fakturi.html">IPS QR kod</a> ovde ne pomaže, jer radi samo za dinarske uplate unutar Srbije.</p>
+<p class="note">Fakturko trenutno pravi fakture u dinarima (RSD), na srpskom ili engleskom. Ako klijent plaća u dinarima, na primer preko domaće firme posrednika, sve radi. Za fakture u evrima i podatke o deviznom računu (IBAN, SWIFT) za sada koristi napomenu na fakturi. Podrška za valute je u planu.</p>
+
+<h2>Paušalci i jedan strani klijent</h2>
+<p>Ako si paušalac i radiš uglavnom za jednog klijenta, informiši se o <b>testu samostalnosti</b>. On proverava da li je tvoj odnos sa klijentom zapravo radni odnos, a od ishoda zavisi kako se oporezuje prihod. Pravila i izuzeci su se menjali, pa ovo obavezno prođi sa knjigovođom.</p>
+
+<h2>Kako u Fakturku</h2>
+<p>U <a href="../">Fakturku</a> polje „Jezik fakture“ prebacuje fakturu na engleski, a aplikacija može da ostane na srpskom. Oznake, datumi (<code>19 Dec 2026</code>), format iznosa i napomene se prevode sami. Klijenta iz inostranstva sačuvaš kao i svakog drugog, a PIB polje možeš iskoristiti za njegov VAT broj.</p>
+''',
+related=['kako-napraviti-fakturu-preduzetnik', 'sef-e-fakture-preduzetnik'],
+))
+
+A.append(dict(
+slug='sifra-placanja-na-fakturi',
+title='Šifra plaćanja na fakturi: 221, 289 i ostale',
+desc='Šta je šifra plaćanja na nalogu za uplatu, šta znače prva i ostale cifre i koju šifru preduzetnik obično stavlja na fakturu za usluge.',
+lede='Šifra plaćanja su tri cifre na nalogu za uplatu koje govore banci i Narodnoj banci o kakvoj se uplati radi. Na fakturi je predlažeš ti, a platilac je može promeniti.',
+body='''
+<p>Svaki nalog za plaćanje u Srbiji ima šifru plaćanja. Ona služi za statistiku Narodne banke Srbije i ne utiče na to da li će novac stići. Ipak, dobro je da bude tačna, a kad je upisana u <a href="ips-qr-kod-na-fakturi.html">IPS QR kod</a> na fakturi, klijent ne mora da je bira.</p>
+
+<h2>Kako se čita šifra</h2>
+<ul>
+<li><b>Prva cifra</b> je oblik plaćanja: <code>1</code> za gotovinu, <code>2</code> za bezgotovinsko plaćanje, <code>3</code> za obračunsko. Za uplatu po fakturi gotovo uvek je <code>2</code>.</li>
+<li><b>Druge dve cifre</b> su osnov plaćanja, na primer promet robe i usluga, zarade ili porezi.</li>
+</ul>
+
+<h2>Šifre koje se najčešće sreću</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Šifra</th><th>Osnov</th><th>Kada</th></tr></thead>
+<tbody>
+<tr><td>221</td><td>Promet robe i usluga, finalna potrošnja</td><td>U praksi najčešća šifra za plaćanje faktura za usluge.</td></tr>
+<tr><td>220</td><td>Promet robe i usluga, međufazna potrošnja</td><td>Kad kupac nabavlja robu ili uslugu za dalju proizvodnju ili prodaju.</td></tr>
+<tr><td>289</td><td>Transakcije po nalogu građana</td><td>Kad uplatu šalje fizičko lice.</td></tr>
+<tr><td>290</td><td>Druge transakcije</td><td>Kad nijedna druga šifra ne odgovara.</td></tr>
+</tbody></table></div>
+<p class="note">Ovo je kratak izbor. Ceo spisak šifara objavljuje Narodna banka Srbije i on se povremeno menja. Ako nisi siguran koja šifra odgovara tvom poslu, pitaj knjigovođu. Za većinu preduzetnika koji fakturišu usluge firmama to je 221.</p>
+
+<h2>Da li je greška u šifri problem?</h2>
+<p>Uplata sa „pogrešnom“ šifrom će i dalje stići na tvoj račun. Šifra je statistički podatak, a ne uslov za prenos novca. Ipak, neke banke i knjigovođe vode računa o šiframa zbog izveštaja, pa je bolje da na fakturi bude odgovarajuća.</p>
+
+<h2>Šifra plaćanja u Fakturku</h2>
+<p><a href="../">Fakturko</a> podrazumevano koristi šifru 221, a u polju „Šifra plaćanja“ možeš upisati drugu. Šifra ide u IPS QR kod na fakturi. Aplikacija proverava da li ima tačno tri cifre i da li počinje sa 1 ili 2, kako propisuje IPS standard.</p>
+''',
+related=['ips-qr-kod-na-fakturi', 'kako-napraviti-fakturu-preduzetnik'],
+))
+
+A.append(dict(
+slug='sef-e-fakture-preduzetnik',
+title='SEF i e-fakture: kada preduzetniku ne treba PDF',
+desc='Kada preduzetnik mora da izdaje elektronske fakture kroz SEF, a kada je dovoljna PDF faktura. Pregled po statusu (PDV obveznik ili ne) i kupcu.',
+lede='Od uvođenja sistema elektronskih faktura (SEF) mnogi preduzetnici se pitaju da li uopšte smeju da šalju PDF fakturu. Odgovor zavisi od dve stvari: da li si u sistemu PDV-a i kome izdaješ fakturu.',
+body='''
+<p class="note">Pravila o e-fakturama su se menjala od uvođenja SEF-a i mogu se menjati i dalje. Ovaj članak daje opštu sliku. Pre nego što odlučiš kako izdaješ fakture, proveri aktuelna pravila na zvaničnom sajtu <a href="https://efaktura.mfin.gov.rs" rel="noopener">efaktura.mfin.gov.rs</a> ili sa knjigovođom.</p>
+
+<h2>Šta je SEF</h2>
+<p>SEF (Sistem elektronskih faktura) je državni sistem preko kog se fakture izdaju, primaju i čuvaju u elektronskom obliku. Faktura poslata kroz SEF je struktuiran dokument, a ne PDF. Kupac je prima u svoj SEF nalog, prihvata ili odbija, i sve to vidi i Poreska uprava.</p>
+
+<h2>Kada SEF po pravilu jeste obavezan</h2>
+<ul>
+<li><b>Fakture prema javnom sektoru</b>: ministarstva, opštine, javna preduzeća, škole. Ovde je e-faktura obavezna za praktično sve, pa i za preduzetnike van PDV-a.</li>
+<li><b>Ako si u sistemu PDV-a</b> i fakturišeš drugim firmama i preduzetnicima u Srbiji.</li>
+</ul>
+
+<h2>Kada je dovoljna PDF faktura</h2>
+<ul>
+<li><b>Preduzetnik van sistema PDV-a koji fakturiše privatnim firmama</b> po pravilima koja su važila u vreme pisanja nije obavezan da tu fakturu izdaje kroz SEF. Može da izda papirnu ili PDF fakturu, a može i da koristi SEF dobrovoljno.</li>
+<li><b>Fakture klijentima iz inostranstva</b> ne idu kroz SEF (vidi <a href="faktura-za-inostranog-klijenta.html">fakturu za inostranog klijenta</a>).</li>
+<li><b>Fakture fizičkim licima</b> (građanima) ne idu kroz SEF.</li>
+</ul>
+
+<h2>Kratak pregled</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Ti si</th><th>Kupac je</th><th>Faktura</th></tr></thead>
+<tbody>
+<tr><td>van PDV-a</td><td>privatna firma u Srbiji</td><td>PDF/papir je dovoljan, SEF opciono</td></tr>
+<tr><td>van PDV-a</td><td>javni sektor</td><td>SEF</td></tr>
+<tr><td>van PDV-a</td><td>firma iz inostranstva</td><td>PDF</td></tr>
+<tr><td>u PDV-u</td><td>firma u Srbiji</td><td>SEF</td></tr>
+<tr><td>bilo ko</td><td>fizičko lice</td><td>PDF/papir</td></tr>
+</tbody></table></div>
+
+<h2>Gde je tu Fakturko</h2>
+<p><a href="../">Fakturko</a> pravi PDF fakture i ne šalje ništa na SEF. Namenjen je slučajevima iz tabele gde je PDF dovoljan, a najčešći je preduzetnik van PDV-a koji radi za domaće firme ili klijente iz inostranstva. Ako ti treba e-faktura za javni sektor, izdaj je direktno u SEF-u. Podatke za nju (iznos, opis, klijenta) možeš da prepišeš iz Fakturka.</p>
+''',
+related=['kako-napraviti-fakturu-preduzetnik', 'faktura-za-inostranog-klijenta'],
+))
+
+BY = {a['slug']: a for a in A}
+
+def page(title, desc, url, body_html, jsonld, og_type='article'):
+    t = html.escape(title); d = html.escape(desc)
+    return f'''<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{t} | Fakturko</title>
+  <meta name="description" content="{d}">
+  <link rel="canonical" href="{url}">
+  <meta name="theme-color" content="#1d4e6e">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta property="og:type" content="{og_type}">
+  <meta property="og:site_name" content="Fakturko">
+  <meta property="og:locale" content="sr_RS">
+  <meta property="og:url" content="{url}">
+  <meta property="og:title" content="{t}">
+  <meta property="og:description" content="{d}">
+  <meta property="og:image" content="{SITE}og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>
+  <link rel="stylesheet" href="../css/fonts.css">
+  <link rel="stylesheet" href="../css/article.css">
+</head>
+<body>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="../"><img src="../favicon.svg" alt="">Fakturko</a>
+    <a class="cta-small" href="../">Napravi fakturu</a>
+  </div></header>
+  <main class="wrap">
+{body_html}
+  </main>
+  <footer class="foot"><div class="foot-inner">
+    <span>Fakturko ne zamenjuje knjigovođu. Članci su opšte informacije, a ne pravni ili poreski savet.</span>
+    <span><a href="./">Svi članci</a> · <a href="https://github.com/bokunda/Fakturko" rel="noopener">GitHub</a> · Napravio <a href="https://www.bitcrafta.com" rel="noopener"><b>Bitcrafta</b></a></span>
+  </div></footer>
+</body>
+</html>
+'''
+
+os.makedirs('clanci', exist_ok=True)
+for a in A:
+    url = f"{SITE}clanci/{a['slug']}.html"
+    rel = ''.join(f'<li><a href="{r}.html">{html.escape(BY[r]["title"])}</a></li>' for r in a['related'])
+    body = f'''    <nav class="crumbs"><a href="../">Fakturko</a> / <a href="./">Članci</a></nav>
+    <article>
+      <h1>{html.escape(a['title'])}</h1>
+      <p class="lede">{html.escape(a['lede'])}</p>
+      <p class="meta">Objavljeno {DATE_SR}</p>
+{a['body']}
+      <div class="cta"><p><b>Napravi fakturu za par minuta.</b> Besplatno, bez registracije, sa IPS QR kodom. Podaci ostaju u tvom pregledaču.</p><a class="btn" href="../">Otvori Fakturko</a></div>
+      <div class="related"><b>Pročitaj i:</b><ul>{rel}</ul></div>
+    </article>'''
+    ld = {"@context": "https://schema.org", "@type": "Article", "headline": a['title'], "description": a['desc'],
+          "inLanguage": "sr", "datePublished": DATE, "dateModified": DATE, "mainEntityOfPage": url,
+          "image": SITE + "og-image.png",
+          "author": {"@type": "Organization", "name": "Bitcrafta", "url": "https://www.bitcrafta.com"},
+          "publisher": {"@type": "Organization", "name": "Bitcrafta", "url": "https://www.bitcrafta.com"}}
+    open(f"clanci/{a['slug']}.html", 'w', encoding='utf8', newline='\n').write(page(a['title'], a['desc'], url, body, ld))
+
+items = ''.join(f'<li><a href="{a["slug"]}.html">{html.escape(a["title"])}</a><p>{html.escape(a["desc"])}</p></li>' for a in A)
+body = f'''    <nav class="crumbs"><a href="../">Fakturko</a> / Članci</nav>
+    <h1>Članci o fakturisanju za preduzetnike</h1>
+    <p class="lede">Kratki vodiči o fakturama, IPS QR kodu, šiframa plaćanja i SEF-u, za preduzetnike u Srbiji.</p>
+    <ul class="list">{items}</ul>'''
+ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Članci o fakturisanju za preduzetnike", "url": SITE + "clanci/", "inLanguage": "sr"}
+open('clanci/index.html', 'w', encoding='utf8', newline='\n').write(page('Članci o fakturisanju za preduzetnike', 'Vodiči za preduzetnike u Srbiji: kako napraviti fakturu, IPS QR kod, šifre plaćanja, fakture za inostrane klijente i SEF.', SITE + 'clanci/', body, ld, og_type='website'))
+
+urls = [SITE, SITE + 'clanci/'] + [f"{SITE}clanci/{a['slug']}.html" for a in A]
+sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{u}</loc><lastmod>{DATE}</lastmod></url>\n' for u in urls) + '</urlset>\n'
+open('sitemap.xml', 'w', encoding='utf8', newline='\n').write(sm)
+open('robots.txt', 'w', encoding='utf8', newline='\n').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n')
+print('generated', len(A), 'articles')

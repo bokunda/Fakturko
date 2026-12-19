@@ -1,12 +1,12 @@
-/* Fakturko — primer konfiguracije (izmišljeni podaci).
+/* Fakturko — primer podataka (izmišljeni), za dugme „Popuni primerom“.
  *
- * Svoje podatke upiši u js/config.js (kopija ovog fajla). Taj fajl je u .gitignore
- * i učitava se posle ovog, pa njegove vrednosti imaju prednost.
+ * Za sopstvenu instancu sa predefinisanim podacima: kopiraj u js/config.js (u .gitignore),
+ * promeni FAKTURKO_EXAMPLE u FAKTURKO_CONFIG i upiši svoje podatke.
  * Logo može biti putanja (assets/logo.png) ili data: URI.
  *
- * Example configuration with fictional data. Copy to js/config.js (git-ignored)
- * and put your own details there. */
-window.FAKTURKO_CONFIG = {
+ * Example data (fictional) for the "Fill with example" button. For a self-hosted instance
+ * with your own seed data, copy to js/config.js, rename to FAKTURKO_CONFIG and edit. */
+window.FAKTURKO_EXAMPLE = {
   seed: {
     agencies: [
       { id: 'ag-primer', name: 'Primer Studio', website: 'www.primer.rs', logo: '' },
