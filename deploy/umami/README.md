@@ -23,3 +23,15 @@ location = /stats/api/e { include snippets/fakturko-headers.conf; proxy_set_head
 ```
 
 Set the repository variable `UMAMI_WEBSITE_ID`; the deploy workflow adds the script tag to every page.
+
+## Dashboard on its own subdomain (optional)
+
+Production runs the dashboard at `stats.bitcrafta.com`, so it opens without an SSH tunnel. The same subdomain also
+serves the tracker for other sites (for example `https://stats.bitcrafta.com/s.js` on bitcrafta.com); Fakturko keeps
+its own `/stats/` paths so it makes no requests to another domain.
+
+1. Point a DNS A record for the subdomain at the server.
+2. Install [nginx-stats.conf](nginx-stats.conf) as an nginx site, replace `__SERVER_NAME__`, enable it, `nginx -t`, reload.
+3. Add TLS: `certbot --nginx -d <subdomain> --redirect`.
+
+The login endpoint is limited to 5 attempts per minute per IP (429 after that), and the subdomain is `noindex`.
