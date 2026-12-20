@@ -37,6 +37,7 @@
   <!-- analytics -->
   <link rel="stylesheet" href="css/fonts.css?v=dev">
   <link rel="stylesheet" href="css/style.css?v=dev">
+  <link rel="stylesheet" href="css/invoice.css?v=dev">
 </head>
 <body>
   <header class="topbar">
@@ -65,6 +66,10 @@
         </div>
         <p class="muted" data-i18n="privacy.short">Podaci ostaju u tvom pregledaču. Ništa se ne šalje na server.</p>
       </section>
+      <div class="notice info" id="link-note" hidden>
+        <span data-i18n="link.loaded">Faktura je učitana iz linka.</span>
+        <button type="button" class="icon-btn" id="link-note-close" data-i18n-aria="mgr.close" aria-label="Zatvori">✕</button>
+      </div>
       <div class="notice" id="backup-note" hidden>
         <span id="backup-text"></span>
         <button type="button" class="link" id="btn-backup" data-i18n="backup.now">Izvezi sada</button>
@@ -141,7 +146,7 @@
         <div><h3>Srpski i engleski</h3><p>Fakturu za inostranog klijenta izdaješ na engleskom, a aplikaciju koristiš na jeziku koji ti odgovara.</p></div>
         <div><h3>Arhiva, KPO knjiga i limiti</h3><p>Svaka odštampana faktura ostaje u arhivi, gde je označiš kao plaćenu ili dupliraš za sledeći mesec. Iz arhive izvoziš KPO knjigu i pratiš koliko ti je ostalo do limita od 6 i 8 miliona dinara.</p></div>
         <div><h3>Devizne fakture i predračuni</h3><p>Fakturiši u evrima ili dolarima, sa IBAN-om i SWIFT kodom za uplatu iz inostranstva. Pored faktura praviš i predračune i avansne račune, sa posebnim brojanjem.</p></div>
-        <div><h3>Otvoren kod</h3><p>Fakturko je besplatan i otvorenog koda (MIT licenca). Možeš ga koristiti ovde ili postaviti na svoj server.</p></div>
+        <div><h3>Otvoren kod, CLI i API</h3><p>Fakturko je besplatan i otvorenog koda (MIT licenca). Za automatizaciju postoje komandna linija, API koji pokrećeš na svom serveru (Docker), linkovi koji otvaraju gotovu fakturu i uvoz više faktura iz CSV-a. Podaci ni tada ne stižu do nas.</p></div>
       </div>
       <h2>Česta pitanja</h2>
       <details><summary>Da li je Fakturko besplatan?</summary><p>Da. Nema plaćenih paketa, ograničenja broja faktura ni reklama.</p></details>
@@ -169,7 +174,7 @@
         <div><h3>Serbian and English</h3><p>Issue invoices in English for foreign clients and use the app in whichever language suits you.</p></div>
         <div><h3>Archive, KPO book and limits</h3><p>Every printed invoice is kept in the archive, where you mark it as paid or duplicate it for next month. Export the KPO book and track how close you are to the 6 and 8 million dinar limits.</p></div>
         <div><h3>Foreign currency and proformas</h3><p>Invoice in EUR or USD with IBAN and SWIFT for payments from abroad. Proformas and advance invoices are numbered separately.</p></div>
-        <div><h3>Open source</h3><p>Fakturko is free and open source (MIT). Use it here or host it on your own server.</p></div>
+        <div><h3>Open source, CLI and API</h3><p>Fakturko is free and open source (MIT). For automation there is a command line tool, an API you run on your own server (Docker), links that open a ready invoice, and many invoices from a CSV file. Your data never reaches us.</p></div>
       </div>
     </div>
   </section>
@@ -194,6 +199,7 @@
       <div class="mgr-tools">
         <input type="search" id="arc-search" data-i18n-ph="arc.search" placeholder="Pretraži…">
         <select id="arc-year"></select>
+        <button type="button" class="btn ghost small" id="btn-batch" data-i18n="batch.open" data-umami-event="batch-csv">Više iz CSV-a</button>
         <select id="arc-type">
           <option value="" data-i18n="arc.allTypes">Sve vrste</option>
           <option value="invoice" data-i18n="doc.invoice">Faktura</option><option value="proforma" data-i18n="doc.proforma">Predračun</option><option value="advance" data-i18n="doc.advance">Avansni račun</option>
@@ -210,6 +216,28 @@
       </div>
     </div>
   </dialog>
+
+  <dialog id="batch" class="wide">
+    <div class="mgr arc">
+      <div class="mgr-head">
+        <h3 data-i18n="batch.title">Više faktura iz CSV-a</h3>
+        <button type="button" class="icon-btn" id="batch-close" data-i18n-aria="mgr.close" aria-label="Zatvori">✕</button>
+      </div>
+      <div class="batch-body">
+        <p class="muted" data-i18n="batch.intro"></p>
+        <div class="batch-tools">
+          <label class="btn ghost small"><span data-i18n="batch.pick">Izaberi CSV fajl</span><input type="file" id="batch-file" accept=".csv,text/csv" hidden></label>
+          <button type="button" class="link" id="batch-template" data-i18n="batch.template">Preuzmi primer CSV-a</button>
+        </div>
+        <div id="batch-list"></div>
+      </div>
+      <div class="arc-foot">
+        <span id="batch-sum" class="muted"></span>
+        <button type="button" class="btn primary small" id="batch-print" disabled data-umami-event="batch-print"></button>
+      </div>
+    </div>
+  </dialog>
+  <div id="batch-sheets" class="batch-sheets"></div>
 
   <article id="kpo" class="kpo" lang="sr-Latn"></article>
 
@@ -231,6 +259,7 @@
   <script src="js/vendor/qrcode.js?v=dev"></script>
   <script src="js/i18n.js?v=dev"></script>
   <script src="js/ips.js?v=dev"></script>
+  <script src="js/invoice.js?v=dev"></script>
   <script src="js/config.example.js?v=dev"></script>
   <script src="js/config.js?v=dev"></script>
   <script src="js/store.js?v=dev"></script>

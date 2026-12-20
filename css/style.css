@@ -141,85 +141,7 @@ dialog::backdrop { background: rgba(10, 14, 20, .45); }
 .logo-field { display: flex; align-items: center; gap: 12px; }
 .logo-prev { max-height: 36px; max-width: 200px; background: #fff; padding: 4px; border-radius: 4px; border: 1px solid var(--line); }
 
-/* =========================================================
-   FAKTURA (A4 papir) — namerno fiksne boje, ne zavise od teme
-   ========================================================= */
-.sheet {
-  --p-ink: #14181d; --p-muted: #636b76; --p-line: #dfe3e8; --p-soft: #f3f5f7; --p-accent: #1d4e6e;
-  width: 210mm; min-height: 297mm; padding: 16mm 18mm 12mm;
-  background: #fff; color: var(--p-ink);
-  font: 10pt/1.5 var(--font-ui);
-  display: flex; flex-direction: column;
-}
-.sheet .mono { font-family: var(--font-mono); }
-.inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
-.inv-logo img { height: 9mm; width: auto; display: block; margin-top: 2mm; }
-.inv-logo-text { font-size: 18pt; font-weight: 600; letter-spacing: .04em; }
-.inv-meta { margin: 0; display: grid; gap: 2px; padding-left: 6mm; border-left: 1px solid var(--p-ink); font-size: 9pt; }
-.inv-meta div { display: grid; grid-template-columns: 30mm auto; }
-.inv-meta dt { color: var(--p-muted); }
-.inv-meta dd { margin: 0; font-weight: 500; }
-
-.inv-title { margin: 10mm 0 7mm; display: flex; align-items: baseline; gap: 4mm; border-bottom: 2px solid var(--p-ink); padding-bottom: 3mm; }
-.inv-title span { font-size: 24pt; font-weight: 300; letter-spacing: -0.01em; }
-.inv-title strong { font-size: 20pt; font-weight: 500; color: var(--p-accent); }
-
-.inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
-.inv-parties section { display: flex; flex-direction: column; gap: 1px; }
-.inv-parties h3, .inv-notes h4 {
-  margin: 0 0 2mm; font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--p-accent);
-}
-.inv-parties p { margin: 0; }
-.inv-party-name { font-weight: 600; margin-bottom: 1mm !important; }
-.kv { display: grid; grid-template-columns: 18mm auto; }
-.kv span:first-child { color: var(--p-muted); }
-.inv-missing { color: #b42318; font-style: italic; }
-
-.inv-items { width: 100%; border-collapse: collapse; margin-top: 8mm; }
-.inv-items th {
-  text-align: left; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .1em; color: var(--p-muted); font-weight: 600;
-  padding: 0 0 2.5mm; border-bottom: 1px solid var(--p-ink);
-}
-.inv-items td { padding: 3mm 0; border-bottom: 1px solid var(--p-line); font-variant-numeric: tabular-nums; }
-.inv-items th:nth-child(n+2), .inv-items td:nth-child(n+2) { text-align: right; width: 22mm; }
-.inv-items th:last-child, .inv-items td:last-child { width: 38mm; font-family: var(--font-mono); }
-.inv-items th:last-child { font-family: var(--font-ui); }
-
-.inv-total {
-  margin-top: 5mm; margin-left: auto; width: 92mm;
-  display: flex; justify-content: space-between; align-items: center;
-  background: var(--p-soft); color: var(--p-ink); padding: 3.5mm 5mm; border-radius: 2mm;
-}
-.inv-total span { font-size: 8pt; text-transform: uppercase; letter-spacing: .1em; color: var(--p-muted); font-weight: 600; }
-.inv-total strong { font-size: 16pt; font-weight: 600; }
-
-.inv-notes { margin-top: 7mm; display: grid; grid-template-columns: 1fr; gap: 4mm; font-size: 9pt; }
-.inv-notes p { margin: 0; }
-/* Plaćanje: račun i rok kao na uplatnici (iznos je već u Ukupno), napomena ispod */
-.inv-pay { border-top: 1px solid var(--p-ink); border-bottom: 1px solid var(--p-line); padding: 3mm 0 3.5mm; }
-.inv-pay-grid { display: flex; flex-wrap: wrap; row-gap: 2mm; margin: 0.5mm 0 3mm; }
-.inv-pay-grid > div { display: flex; flex-direction: column; gap: 1mm; padding: 0 8mm; border-left: 1px solid var(--p-line); }
-.inv-pay-grid > div:first-child { padding-left: 0; border-left: 0; }
-.inv-pay-grid span { font-size: 7.5pt; color: var(--p-muted); }
-.inv-pay-grid strong { font-size: 12pt; font-weight: 500; white-space: nowrap; color: var(--p-ink); }
-.inv-pay-grid > div:first-child strong { color: var(--p-accent); }
-.inv-pay-note { color: var(--p-muted); font-size: 8.5pt; }
-
-.inv-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; margin: 6mm 0 4mm; }
-.inv-qr { display: flex; align-items: center; gap: 4mm; max-width: 90mm; }
-.inv-qr svg { width: 27mm; height: 27mm; flex: none; display: block; }
-.inv-qr div { display: flex; flex-direction: column; gap: 1mm; font-size: 8pt; color: var(--p-muted); line-height: 1.35; }
-.inv-qr b { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .12em; color: var(--p-accent); font-weight: 600; }
-.inv-sign { margin-left: auto; width: 70mm; text-align: center; font-size: 9.5pt; }
-.inv-sign-line { border-bottom: 1px solid var(--p-ink); height: 10mm; margin-bottom: 1.5mm; }
-
-.inv-foot {
-  margin-top: auto; padding-top: 4mm; border-top: 1px solid var(--p-line);
-  display: flex; justify-content: space-between; font-size: 8pt; color: var(--p-muted);
-}
-
 /* ---------- Štampa: samo list ---------- */
-@page { size: A4; margin: 0; }
 @media print {
   html, body { background: #fff; }
   .topbar, .form-pane, dialog { display: none !important; }
@@ -331,9 +253,6 @@ dialog.wide { width: min(980px, calc(100vw - 32px)); }
   .arc-actions { grid-column: 2; }
 }
 
-/* Plaćanje: banka za devizne uplate */
-.inv-pay-bank { margin: -1mm 0 2mm !important; font-size: 8.5pt; }
-.inv-pay-bank span { color: var(--p-muted); margin-right: 2mm; }
 
 /* ---------- KPO knjiga (samo za štampu) ---------- */
 .kpo { display: none; }
@@ -369,3 +288,21 @@ dialog.wide { width: min(980px, calc(100vw - 32px)); }
 .share-note { margin: 2px 0 0; font-size: 12px; }
 .share-note a { color: var(--accent); }
 @media (max-width: 760px) { .share { grid-template-columns: minmax(0, 1fr) 70px 40px; } }
+
+/* Uvoz iz linka i CSV-a */
+.notice.info { border-left-color: var(--accent); }
+.batch-body { padding: 0 16px 10px; display: grid; gap: 10px; overflow: auto; }
+.batch-body p { margin: 0; }
+.batch-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.table-scroll { overflow: auto; max-height: 50vh; border-top: 1px solid var(--line); }
+.batch-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.batch-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.batch-table .num { text-align: right; white-space: nowrap; }
+.batch-table tr.bad td { background: color-mix(in srgb, var(--danger) 8%, transparent); }
+.batch-sheets { display: none; }
+@media print {
+  body.print-batch .layout, body.print-batch .about, body.print-batch .site-foot, body.print-batch .topbar { display: none !important; }
+  body.print-batch .batch-sheets { display: block; }
+  .batch-sheets .sheet { height: 297mm; min-height: 0; overflow: hidden; box-shadow: none; transform: none; }
+  .batch-sheets .sheet + .sheet { break-before: page; }
+}

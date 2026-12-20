@@ -1,0 +1,47 @@
+name: Docker image
+
+# Pravi i objavljuje API image (Dockerfile) na ghcr.io/<owner>/fakturko.
+on:
+  push:
+    branches: [main]
+    paths: ["Dockerfile", ".dockerignore", "package.json", "cli/**", "js/invoice.js", "js/i18n.js", "js/ips.js", "js/vendor/**", "css/invoice.css", "css/fonts.css", "fonts/**", ".github/workflows/docker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Testovi
+        run: node cli/test.mjs
+      - name: Ime image-a (mala slova)
+        id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/fakturko" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.name.outputs.image }}:latest
+            ${{ steps.name.outputs.image }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=Fakturko API: invoice JSON to PDF, nothing stored
+            org.opencontainers.image.licenses=MIT
+      - name: Proba image-a
+        run: |
+          docker run -d --name fk -p 8080:8080 ${{ steps.name.outputs.image }}:${{ github.sha }}
+          for i in $(seq 1 20); do curl -fsS localhost:8080/health && break; sleep 1; done
+          docker run --rm --entrypoint node ${{ steps.name.outputs.image }}:${{ github.sha }} cli/fakturko.mjs example > ex.json
+          curl -fsS -X POST -H 'Content-Type: application/json' --data @ex.json -o ex.pdf localhost:8080/invoice
+          head -c 5 ex.pdf | grep -q '%PDF-'
+          docker rm -f fk

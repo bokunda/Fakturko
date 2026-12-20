@@ -1,0 +1,11 @@
+*
+!package.json
+!LICENSE
+!cli/fakturko.mjs
+!js/vendor/qrcode.js
+!js/i18n.js
+!js/ips.js
+!js/invoice.js
+!css/invoice.css
+!css/fonts.css
+!fonts/

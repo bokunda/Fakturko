@@ -1,0 +1,26 @@
+{
+  "name": "fakturko",
+  "version": "1.0.0",
+  "description": "Invoice generator for Serbian sole proprietors: invoice JSON to PDF/HTML with an NBS IPS QR code. CLI and self-hosted API, no dependencies.",
+  "license": "MIT",
+  "author": "Bitcrafta (https://www.bitcrafta.com)",
+  "homepage": "https://fakturko.bitcrafta.com",
+  "repository": { "type": "git", "url": "git+https://github.com/bokunda/Fakturko.git" },
+  "bin": { "fakturko": "cli/fakturko.mjs" },
+  "files": [
+    "cli/",
+    "js/vendor/qrcode.js",
+    "js/i18n.js",
+    "js/ips.js",
+    "js/invoice.js",
+    "css/invoice.css",
+    "css/fonts.css",
+    "fonts/",
+    "LICENSE"
+  ],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node cli/test.mjs"
+  },
+  "keywords": ["invoice", "faktura", "serbia", "ips-qr", "pdf", "cli"]
+}
