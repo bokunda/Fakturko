@@ -144,15 +144,17 @@ body='''
 <li>valuta i iznos u toj valuti.</li>
 </ul>
 <p>Banka će ti obično tražiti fakturu ili ugovor kao osnov uplate, pa je sačuvaj u PDF-u. <a href="ips-qr-kod-na-fakturi.html">IPS QR kod</a> ovde ne pomaže, jer radi samo za dinarske uplate unutar Srbije.</p>
-<p class="note">Fakturko trenutno pravi fakture u dinarima (RSD), na srpskom ili engleskom. Ako klijent plaća u dinarima, na primer preko domaće firme posrednika, sve radi. Za fakture u evrima i podatke o deviznom računu (IBAN, SWIFT) za sada koristi napomenu na fakturi. Podrška za valute je u planu.</p>
+<p>Za KPO knjigu i limite iznos u stranoj valuti preračunavaš u dinare. Više o tome u članku o <a href="kpo-knjiga-i-limiti-pausal-pdv.html">KPO knjizi i limitima od 6 i 8 miliona</a>.</p>
 
 <h2>Paušalci i jedan strani klijent</h2>
 <p>Ako si paušalac i radiš uglavnom za jednog klijenta, informiši se o <b>testu samostalnosti</b>. On proverava da li je tvoj odnos sa klijentom zapravo radni odnos, a od ishoda zavisi kako se oporezuje prihod. Pravila i izuzeci su se menjali, pa ovo obavezno prođi sa knjigovođom.</p>
 
 <h2>Kako u Fakturku</h2>
 <p>U <a href="../">Fakturku</a> polje „Jezik fakture“ prebacuje fakturu na engleski, a aplikacija može da ostane na srpskom. Oznake, datumi (<code>19 Dec 2026</code>), format iznosa i napomene se prevode sami. Klijenta iz inostranstva sačuvaš kao i svakog drugog, a PIB polje možeš iskoristiti za njegov VAT broj.</p>
+<p>Valutu biraš na samoj fakturi: EUR, USD, GBP ili CHF. Na računu sačuvaš IBAN, SWIFT i naziv banke, i oni se pojavljuju u bloku za plaćanje. Ako upišeš srednji kurs NBS, faktura u arhivi dobija i iznos u dinarima, pa se računa u KPO knjigu i limite. Kurs se ne štampa na fakturi.</p>
 ''',
-related=['kako-napraviti-fakturu-preduzetnik', 'sef-e-fakture-preduzetnik'],
+related=['kpo-knjiga-i-limiti-pausal-pdv', 'sef-e-fakture-preduzetnik'],
+modified='2026-12-20', modified_sr='20. decembar 2026.',
 ))
 
 A.append(dict(
@@ -230,6 +232,92 @@ body='''
 related=['kako-napraviti-fakturu-preduzetnik', 'faktura-za-inostranog-klijenta'],
 ))
 
+A.append(dict(
+slug='kpo-knjiga-i-limiti-pausal-pdv',
+date='2026-12-20', date_sr='20. decembar 2026.',
+title='KPO knjiga i limiti od 6 i 8 miliona: vodič za paušalce',
+desc='Šta je KPO knjiga i kako se popunjava, šta znače limit od 6 miliona za paušal i 8 miliona za PDV, kako se računaju i kako da pratiš koliko ti je ostalo.',
+lede='Paušalac ne vodi poslovne knjige, ali mora da zna koliko je fakturisao. KPO knjiga je ta evidencija, a od nje zavise dva limita: 6 miliona za paušal i 8 miliona za PDV.',
+body='''
+<p>Paušalno oporezivanje je jednostavno: porez i doprinose ti utvrđuje Poreska uprava rešenjem, nezavisno od toga koliko zaradiš. Ali status paušalca i status van sistema PDV-a imaju granice, a jedini način da znaš gde si u odnosu na njih je da uredno upisuješ promet. Za to služi KPO knjiga.</p>
+
+<h2>Dva limita, dve različite stvari</h2>
+<p>Ova dva limita se često mešaju, a računaju se drugačije i imaju različite posledice.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Limit</th><th>Iznos</th><th>Period</th><th>Ako ga pređeš</th></tr></thead>
+<tbody>
+<tr><td>Paušal</td><td>6.000.000 RSD</td><td>kalendarska godina (1. januar do 31. decembar)</td><td>gubiš pravo na paušalno oporezivanje</td></tr>
+<tr><td>PDV</td><td>8.000.000 RSD</td><td>bilo kojih 12 meseci zaredom</td><td>moraš da uđeš u sistem PDV-a</td></tr>
+</tbody></table></div>
+
+<h3>Limit za paušal: 6 miliona u godini</h3>
+<p>Preduzetnik koji u prethodnoj ili tekućoj kalendarskoj godini ostvari promet veći od 6.000.000 dinara ne može da bude paušalac. Ovde se gleda kalendarska godina, pa se brojač 1. januara vraća na nulu. Ako limit pređeš, prelaziš na drugi način oporezivanja (najčešće samooporezivanje uz poslovne knjige). Od kada to važi i šta treba da prijaviš, dogovori se sa knjigovođom čim vidiš da se približavaš granici, a ne posle.</p>
+
+<h3>Limit za PDV: 8 miliona u bilo kojih 12 meseci</h3>
+<p>Ovaj limit nije vezan za kalendarsku godinu. Gleda se svakih 12 meseci zaredom, kao pokretni prozor. Ako si od marta prošle do februara ove godine fakturisao više od 8.000.000 dinara, limit je pređen, iako ni u jednoj kalendarskoj godini nisi stigao do 8 miliona. Tada moraš da podneseš evidencionu prijavu za PDV u roku koji propisuje zakon i od tada obračunavaš PDV.</p>
+<p>Zato je korisno da pratiš oba broja: zbir od početka godine i zbir za poslednjih 12 meseci.</p>
+<p class="note">Ako radiš za klijente iz inostranstva, pitaj knjigovođu da li se taj promet računa u limit od 8 miliona. Odgovor zavisi od toga gde je, po Zakonu o PDV-u, mesto prometa tvoje usluge. Za limit od 6 miliona za paušal računa se sav promet.</p>
+
+<h2>Koliko je to mesečno?</h2>
+<p>Lakše je pratiti limit kad znaš prosečan mesečni iznos do kog si siguran. Iznosi u evrima su okvirni, po kursu od oko 117 dinara za evro.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Limit</th><th>Godišnje</th><th>Prosečno mesečno</th><th>Okvirno u evrima, mesečno</th></tr></thead>
+<tbody>
+<tr><td>Paušal</td><td>6.000.000 RSD</td><td>500.000 RSD</td><td>oko 4.270 EUR</td></tr>
+<tr><td>PDV</td><td>8.000.000 RSD</td><td>oko 667.000 RSD</td><td>oko 5.700 EUR</td></tr>
+</tbody></table></div>
+<p>Ako fakturišeš u evrima, kurs utiče na to koliko si blizu limita. Kad dinar oslabi, ista faktura u evrima vredi više dinara, pa se limitu približavaš brže nego što misliš.</p>
+
+<h2>Šta je KPO knjiga</h2>
+<p>KPO je skraćenica za <b>knjigu o ostvarenom prometu paušalno oporezovanih obveznika</b>. To je jednostavna tabela u koju paušalac upisuje svaku izdatu fakturu. Porez se ne računa iz nje (on je unapred određen rešenjem), ali Poreska uprava iz nje vidi koliki ti je promet, pa i da li si u granicama limita.</p>
+<p>Obrazac KPO ima pet kolona:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Kolona</th><th>Šta se upisuje</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Redni broj upisa</td></tr>
+<tr><td>2</td><td>Datum i opis knjiženja, na primer „Faktura br. 20261127/1, Klijent DOO“</td></tr>
+<tr><td>3</td><td>Prihod od delatnosti od prodaje proizvoda</td></tr>
+<tr><td>4</td><td>Prihod od delatnosti od izvršenih usluga</td></tr>
+<tr><td>5</td><td>Svega prihodi od delatnosti (zbir kolona 3 i 4)</td></tr>
+</tbody></table></div>
+<p>Ako pružaš usluge, kao većina IT paušalaca, konsultanata i dizajnera, iznos ide u kolonu 4, a isti iznos ponavljaš u koloni 5. Kolona 3 ostaje prazna.</p>
+
+<h3>Primer</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>15. 1. 2026, Faktura br. 20260115/1, Primer Klijent DOO</td><td></td><td>150.000,00</td><td>150.000,00</td></tr>
+<tr><td>2</td><td>16. 2. 2026, Faktura br. 20260216/1, Primer Klijent DOO</td><td></td><td>150.000,00</td><td>150.000,00</td></tr>
+<tr><td>3</td><td>2. 3. 2026, Faktura br. 20260302/1, Foreign Client Ltd (2.000,00 EUR)</td><td></td><td>234.400,00</td><td>234.400,00</td></tr>
+</tbody></table></div>
+
+<h2>Kako se upisuju fakture</h2>
+<ul>
+<li><b>Jedna faktura, jedan red.</b> Upisuj redom, bez preskakanja, najbolje odmah kad izdaš fakturu.</li>
+<li><b>Iznos u dinarima.</b> KPO se vodi u dinarima, i kad fakturišeš u stranoj valuti. Iznos se preračunava po srednjem kursu NBS. Za koji datum (izdavanja fakture ili uplate), dogovori se sa knjigovođom i drži se toga dosledno.</li>
+<li><b>Predračun se ne upisuje.</b> Predračun nije poreska isprava, pa ne ulazi u promet. Upisuje se faktura.</li>
+<li><b>Avans pa konačna faktura.</b> Ako izdaješ avansni račun, a zatim konačnu fakturu umanjenu za avans, upisuju se oba dokumenta, pa zbir odgovara ukupnoj vrednosti posla. Ako konačna faktura nije umanjena za avans, isti iznos ćeš upisati dva puta.</li>
+<li><b>Storno i ispravke</b> se ne rešavaju brisanjem reda, nego novim upisom (na primer knjižnim odobrenjem). Pitaj knjigovođu kako da ga upišeš.</li>
+</ul>
+<p class="note">Ovaj članak opisuje uobičajenu praksu. Detalji (kada tačno upisuješ promet, kako preračunavaš devize, kako čuvaš knjigu) zavise od propisa koji važe u trenutku i od tvoje situacije. Proveri ih jednom sa knjigovođom, pa samo ponavljaj.</p>
+
+<h2>Najčešće greške</h2>
+<ul>
+<li>KPO se popunjava jednom godišnje, iz sećanja i izvoda, pa neka faktura izostane.</li>
+<li>Prati se samo kalendarska godina, pa promaši trenutak kada je pređen limit od 8 miliona u poslednjih 12 meseci.</li>
+<li>Devizne fakture se upisuju u evrima umesto u dinarima.</li>
+<li>Predračuni se upisuju kao promet.</li>
+<li>Avans i konačna faktura se upišu tako da je isti novac uračunat dva puta.</li>
+</ul>
+
+<h2>Kako u Fakturku</h2>
+<p><a href="../">Fakturko</a> svaku odštampanu fakturu čuva u <b>arhivi</b> u tvom pregledaču. Na vrhu arhive su dve trake: koliko si fakturisao u ovoj kalendarskoj godini u odnosu na 6 miliona i koliko u poslednjih 12 meseci u odnosu na 8 miliona. Traka postaje žuta na 80% limita i crvena kad ga pređeš.</p>
+<p>Iz arhive jednim klikom dobijaš <b>KPO knjigu</b> za izabranu godinu, kao CSV fajl za Excel ili spremnu za štampu, sa svih pet kolona i zbirom. Za <a href="faktura-za-inostranog-klijenta.html">fakture u evrima ili dolarima</a> upišeš srednji kurs NBS ili iznos u dinarima, pa i one ulaze u KPO i limite. Predračuni se ne računaju, a avansni računi se računaju, po pravilima iz ovog članka.</p>
+<p>Sve to ostaje u tvom pregledaču, bez naloga i bez slanja podataka na server. Zato redovno pravi rezervnu kopiju preko „Izvezi podatke“.</p>
+''',
+related=['faktura-za-inostranog-klijenta', 'kako-napraviti-fakturu-preduzetnik'],
+))
+
 BY = {a['slug']: a for a in A}
 
 def page(title, desc, url, body_html, jsonld, og_type='article'):
@@ -277,18 +365,20 @@ def page(title, desc, url, body_html, jsonld, og_type='article'):
 os.makedirs('clanci', exist_ok=True)
 for a in A:
     url = f"{SITE}clanci/{a['slug']}.html"
+    pub, mod = a.get('date', DATE), a.get('modified', a.get('date', DATE))
+    meta = f"Objavljeno {a.get('date_sr', DATE_SR)}" + (f", ažurirano {a['modified_sr']}" if a.get('modified_sr') else '')
     rel = ''.join(f'<li><a href="{r}.html">{html.escape(BY[r]["title"])}</a></li>' for r in a['related'])
     body = f'''    <nav class="crumbs"><a href="../">Fakturko</a> / <a href="./">Članci</a></nav>
     <article>
       <h1>{html.escape(a['title'])}</h1>
       <p class="lede">{html.escape(a['lede'])}</p>
-      <p class="meta">Objavljeno {DATE_SR}</p>
+      <p class="meta">{meta}</p>
 {a['body']}
       <div class="cta"><p><b>Napravi fakturu za par minuta.</b> Besplatno, bez registracije, sa IPS QR kodom. Podaci ostaju u tvom pregledaču.</p><a class="btn" href="../">Otvori Fakturko</a></div>
       <div class="related"><b>Pročitaj i:</b><ul>{rel}</ul></div>
     </article>'''
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": a['title'], "description": a['desc'],
-          "inLanguage": "sr", "datePublished": DATE, "dateModified": DATE, "mainEntityOfPage": url,
+          "inLanguage": "sr", "datePublished": pub, "dateModified": mod, "mainEntityOfPage": url,
           "image": SITE + "og-image.png",
           "author": {"@type": "Organization", "name": "Bitcrafta", "url": "https://www.bitcrafta.com"},
           "publisher": {"@type": "Organization", "name": "Bitcrafta", "url": "https://www.bitcrafta.com"}}
@@ -297,13 +387,14 @@ for a in A:
 items = ''.join(f'<li><a href="{a["slug"]}.html">{html.escape(a["title"])}</a><p>{html.escape(a["desc"])}</p></li>' for a in A)
 body = f'''    <nav class="crumbs"><a href="../">Fakturko</a> / Članci</nav>
     <h1>Članci o fakturisanju za preduzetnike</h1>
-    <p class="lede">Kratki vodiči o fakturama, IPS QR kodu, šiframa plaćanja i SEF-u, za preduzetnike u Srbiji.</p>
+    <p class="lede">Kratki vodiči o fakturama, IPS QR kodu, šiframa plaćanja, KPO knjizi, limitima i SEF-u, za preduzetnike u Srbiji.</p>
     <ul class="list">{items}</ul>'''
 ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Članci o fakturisanju za preduzetnike", "url": SITE + "clanci/", "inLanguage": "sr"}
-open('clanci/index.html', 'w', encoding='utf8', newline='\n').write(page('Članci o fakturisanju za preduzetnike', 'Vodiči za preduzetnike u Srbiji: kako napraviti fakturu, IPS QR kod, šifre plaćanja, fakture za inostrane klijente i SEF.', SITE + 'clanci/', body, ld, og_type='website'))
+open('clanci/index.html', 'w', encoding='utf8', newline='\n').write(page('Članci o fakturisanju za preduzetnike', 'Vodiči za preduzetnike u Srbiji: kako napraviti fakturu, IPS QR kod, šifre plaćanja, fakture za inostrane klijente, KPO knjiga, limiti za paušal i PDV i SEF.', SITE + 'clanci/', body, ld, og_type='website'))
 
-urls = [SITE, SITE + 'clanci/'] + [f"{SITE}clanci/{a['slug']}.html" for a in A]
-sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{u}</loc><lastmod>{DATE}</lastmod></url>\n' for u in urls) + '</urlset>\n'
+LAST = max([DATE] + [a.get('modified', a.get('date', DATE)) for a in A])
+urls = [(SITE, LAST), (SITE + 'clanci/', LAST)] + [(f"{SITE}clanci/{a['slug']}.html", a.get('modified', a.get('date', DATE))) for a in A]
+sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls) + '</urlset>\n'
 open('sitemap.xml', 'w', encoding='utf8', newline='\n').write(sm)
 open('robots.txt', 'w', encoding='utf8', newline='\n').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n')
 print('generated', len(A), 'articles')
