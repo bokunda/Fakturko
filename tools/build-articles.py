@@ -4,13 +4,17 @@ Pokretanje iz korena repoa:  python tools/build-articles.py
 import json, os, html
 
 SITE = 'https://fakturko.bitcrafta.com/'
-DATE = '2026-12-19'
-DATE_SR = '19. decembar 2026.'
+DATE = '2026-12-19'  # podrazumevano, ako članak nema svoj datum
+MESECI = ['januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar']
+def sr_date(iso):
+    y, m, d = iso.split('-')
+    return f'{int(d)}. {MESECI[int(m) - 1]} {y}.'
 
 A = []
 
 A.append(dict(
 slug='kako-napraviti-fakturu-preduzetnik',
+date='2026-11-30',
 title='Kako napraviti fakturu kao preduzetnik: šta sve mora da piše',
 desc='Koji podaci idu na fakturu preduzetnika van sistema PDV-a, kako da numerišeš fakture i koje greške najčešće vraćaju fakturu na ispravku.',
 lede='Faktura je kratak dokument, ali svaki podatak na njoj ima svrhu. Evo šta preduzetnik van sistema PDV-a stavlja na fakturu i kako da je napraviš za par minuta.',
@@ -65,6 +69,7 @@ related=['ips-qr-kod-na-fakturi', 'sef-e-fakture-preduzetnik'],
 
 A.append(dict(
 slug='ips-qr-kod-na-fakturi',
+date='2026-12-03',
 title='IPS QR kod na fakturi: šta je i zašto ga dodati',
 desc='Šta je NBS IPS QR kod, koje podatke sadrži, kako ga klijent koristi za plaćanje i kako da ga dodaš na fakturu besplatno.',
 lede='IPS QR kod pretvara uplatu fakture u jedan sken: klijent ga uslika u aplikaciji banke i nalog je popunjen. Evo kako radi i šta treba da sadrži.',
@@ -111,6 +116,7 @@ related=['sifra-placanja-na-fakturi', 'kako-napraviti-fakturu-preduzetnik'],
 
 A.append(dict(
 slug='faktura-za-inostranog-klijenta',
+date='2026-12-07',
 title='Faktura za inostranog klijenta: na šta da paziš',
 desc='Kako da izdaš fakturu stranom klijentu kao preduzetnik iz Srbije: jezik fakture, PDV napomena, valuta, devizni račun i podaci za međunarodnu uplatu.',
 lede='Mnogi preduzetnici iz Srbije rade za klijente iz inostranstva. Faktura je ista po strukturi, ali nekoliko detalja mora biti drugačije.',
@@ -147,18 +153,19 @@ body='''
 <p>Za KPO knjigu i limite iznos u stranoj valuti preračunavaš u dinare. Više o tome u članku o <a href="kpo-knjiga-i-limiti-pausal-pdv.html">KPO knjizi i limitima od 6 i 8 miliona</a>.</p>
 
 <h2>Paušalci i jedan strani klijent</h2>
-<p>Ako si paušalac i radiš uglavnom za jednog klijenta, informiši se o <b>testu samostalnosti</b>. On proverava da li je tvoj odnos sa klijentom zapravo radni odnos, a od ishoda zavisi kako se oporezuje prihod. Pravila i izuzeci su se menjali, pa ovo obavezno prođi sa knjigovođom.</p>
+<p>Ako si paušalac i radiš uglavnom za jednog klijenta, informiši se o <b>testu samostalnosti</b>. On proverava da li je tvoj odnos sa klijentom zapravo radni odnos, a od ishoda zavisi kako se oporezuje prihod, i kada je klijent iz inostranstva. Više u članku <a href="test-samostalnosti-preduzetnik.html">Test samostalnosti za preduzetnike: 9 kriterijuma</a>.</p>
 
 <h2>Kako u Fakturku</h2>
 <p>U <a href="../">Fakturku</a> polje „Jezik fakture“ prebacuje fakturu na engleski, a aplikacija može da ostane na srpskom. Oznake, datumi (<code>19 Dec 2026</code>), format iznosa i napomene se prevode sami. Klijenta iz inostranstva sačuvaš kao i svakog drugog, a PIB polje možeš iskoristiti za njegov VAT broj.</p>
 <p>Valutu biraš na samoj fakturi: EUR, USD, GBP ili CHF. Na računu sačuvaš IBAN, SWIFT i naziv banke, i oni se pojavljuju u bloku za plaćanje. Ako upišeš srednji kurs NBS, faktura u arhivi dobija i iznos u dinarima, pa se računa u KPO knjigu i limite. Kurs se ne štampa na fakturi.</p>
 ''',
-related=['kpo-knjiga-i-limiti-pausal-pdv', 'sef-e-fakture-preduzetnik'],
-modified='2026-12-20', modified_sr='20. decembar 2026.',
+related=['test-samostalnosti-preduzetnik', 'kpo-knjiga-i-limiti-pausal-pdv'],
+modified='2026-12-20',
 ))
 
 A.append(dict(
 slug='sifra-placanja-na-fakturi',
+date='2026-12-10',
 title='Šifra plaćanja na fakturi: 221, 289 i ostale',
 desc='Šta je šifra plaćanja na nalogu za uplatu, šta znače prva i ostale cifre i koju šifru preduzetnik obično stavlja na fakturu za usluge.',
 lede='Šifra plaćanja su tri cifre na nalogu za uplatu koje govore banci i Narodnoj banci o kakvoj se uplati radi. Na fakturi je predlažeš ti, a platilac je može promeniti.',
@@ -193,6 +200,7 @@ related=['ips-qr-kod-na-fakturi', 'kako-napraviti-fakturu-preduzetnik'],
 
 A.append(dict(
 slug='sef-e-fakture-preduzetnik',
+date='2026-12-14',
 title='SEF i e-fakture: kada preduzetniku ne treba PDF',
 desc='Kada preduzetnik mora da izdaje elektronske fakture kroz SEF, a kada je dovoljna PDF faktura. Pregled po statusu (PDV obveznik ili ne) i kupcu.',
 lede='Od uvođenja sistema elektronskih faktura (SEF) mnogi preduzetnici se pitaju da li uopšte smeju da šalju PDF fakturu. Odgovor zavisi od dve stvari: da li si u sistemu PDV-a i kome izdaješ fakturu.',
@@ -234,7 +242,7 @@ related=['kako-napraviti-fakturu-preduzetnik', 'faktura-za-inostranog-klijenta']
 
 A.append(dict(
 slug='kpo-knjiga-i-limiti-pausal-pdv',
-date='2026-12-20', date_sr='20. decembar 2026.',
+date='2026-12-17',
 title='KPO knjiga i limiti od 6 i 8 miliona: vodič za paušalce',
 desc='Šta je KPO knjiga i kako se popunjava, šta znače limit od 6 miliona za paušal i 8 miliona za PDV, kako se računaju i kako da pratiš koliko ti je ostalo.',
 lede='Paušalac ne vodi poslovne knjige, ali mora da zna koliko je fakturisao. KPO knjiga je ta evidencija, a od nje zavise dva limita: 6 miliona za paušal i 8 miliona za PDV.',
@@ -318,6 +326,63 @@ body='''
 related=['faktura-za-inostranog-klijenta', 'kako-napraviti-fakturu-preduzetnik'],
 ))
 
+A.append(dict(
+slug='test-samostalnosti-preduzetnik',
+date='2026-12-20',
+title='Test samostalnosti za preduzetnike: 9 kriterijuma i kako da ga proveriš',
+desc='Šta je test samostalnosti, kojih 9 kriterijuma proverava, šta se dešava ako ga ne prođeš i kako da sam proveriš svoj odnos sa klijentom, i sa stranim klijentom.',
+lede='Ako radiš kao preduzetnik uglavnom za jednog klijenta, test samostalnosti proverava da li je to zaista preduzetništvo ili prikriveni radni odnos. Evo šta proverava i kako da ga proveriš za svoj slučaj.',
+body='''
+<p>Preduzetništvo, a posebno paušal, poreski je povoljnije od zaposlenja. Zato je država uvela test samostalnosti. On razlikuje preduzetnika koji zaista vodi svoj posao od zaposlenog koji je registrovao preduzetničku radnju samo da bi poslodavac i on plaćali manje poreza. Test se primenjuje od 2020. godine i propisan je Zakonom o porezu na dohodak građana. Ministarstvo finansija je objavilo i smernice za njegovu primenu.</p>
+
+<h2>Kako test radi</h2>
+<p>Test se radi za svaki odnos preduzetnika sa jednim nalogodavcem (klijentom). Klijent i lica povezana sa njim, na primer firme iz iste grupe, posmatraju se zajedno. Proverava se <b>9 kriterijuma</b> u periodu od 12 meseci. Ako je u tom odnosu ispunjeno <b>5 ili više</b> kriterijuma, smatra se da preduzetnik nije samostalan.</p>
+
+<h2>Devet kriterijuma</h2>
+<p>Kriterijumi su ovde opisani jednostavnim rečima. Tačne formulacije i izuzeci su u zakonu i smernicama.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>Kriterijum je ispunjen ako…</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>klijent određuje tvoje radno vreme, odmor ili godišnji odmor;</td></tr>
+<tr><td>2</td><td>radiš u prostorijama klijenta (osim kada priroda posla to zahteva, uz naknadu);</td></tr>
+<tr><td>3</td><td>klijent organizuje ili plaća tvoju obuku i stručno usavršavanje;</td></tr>
+<tr><td>4</td><td>klijent te je našao preko oglasa za posao, kao da traži zaposlenog;</td></tr>
+<tr><td>5</td><td>klijent ti obezbeđuje alat, opremu i sredstva za rad;</td></tr>
+<tr><td>6</td><td>od tog klijenta (i povezanih lica) ostvaruješ 70% ili više ukupnog prihoda u 12 meseci;</td></tr>
+<tr><td>7</td><td>posao moraš da radiš lično i ne smeš da angažuješ druge;</td></tr>
+<tr><td>8</td><td>klijent snosi rizik i odgovornost prema trećim licima za tvoj posao;</td></tr>
+<tr><td>9</td><td>ugovor ti zabranjuje da radiš za druge u istoj delatnosti.</td></tr>
+</tbody></table></div>
+<p>Najčešći scenario kod IT paušalaca: jedan klijent (6), njegov laptop (5), dogovoreno radno vreme i sastanci u fiksnim terminima (1), zabrana rada za konkurenciju (9) i posao koji moraš lično da obaviš (7). To je već pet kriterijuma.</p>
+
+<h2>Šta ako ne prođeš test</h2>
+<p>Ako je ispunjeno 5 ili više kriterijuma, prihod od tog klijenta se ne oporezuje kao preduzetnički (paušalni) prihod, nego kao <b>drugi prihod</b>. To znači porez i doprinose po znatno većoj stopi nego na paušalu, praktično blizu opterećenja zarade.</p>
+<ul>
+<li><b>Domaći klijent:</b> obavezu da obračuna i plati porez i doprinose ima klijent, kao isplatilac prihoda.</li>
+<li><b>Strani klijent:</b> strana firma ne plaća porez u Srbiji, pa porez i doprinose obračunava i plaća sam preduzetnik, preko poreske prijave.</li>
+</ul>
+<p>Test se odnosi na pojedinačni odnos. Ako imaš više klijenata, a samo kod jednog nisi samostalan, drugačije se oporezuje samo prihod od tog jednog.</p>
+<p class="note">Rokovi, obrasci i stope zavise od propisa koji važe u trenutku i od tvoje situacije. Ako sumnjaš da ne prolaziš test, ne čekaj kontrolu. Sedi sa knjigovođom i prođi kriterijume za svakog klijenta.</p>
+
+<h2>Strani klijent ne znači da test ne važi</h2>
+<p>Česta zabluda je da se test ne odnosi na preduzetnike koji rade za firmu iz inostranstva. Odnosi se. Razlika je samo u tome ko plaća porez ako test ne prođeš: kod stranog klijenta to si ti. Zato preduzetnici koji rade za jednog stranog klijenta treba da budu posebno pažljivi.</p>
+
+<h2>Kako da sam proveriš svoj odnos</h2>
+<ol>
+<li><b>Za svakog klijenta posebno</b> prođi svih 9 kriterijuma i zapiši koji su ispunjeni.</li>
+<li><b>Izračunaj udeo u prihodu.</b> Saberi fakture tom klijentu u poslednjih 12 meseci i podeli ukupnim prometom za isti period. Ako je 70% ili više, kriterijum 6 je ispunjen.</li>
+<li><b>Pročitaj ugovor.</b> Zabrana konkurencije, lični rad i obaveza radnog vremena često su upisani u ugovor, i to je prvo što se gleda.</li>
+<li><b>Pogledaj kako stvarno radiš.</b> Ugovor nije dovoljan ako u praksi radiš kao zaposleni: fiksno radno vreme, odobravanje odmora, oprema klijenta.</li>
+<li><b>Ako si na granici</b> (4 ili 5 kriterijuma), razgovaraj sa klijentom o promenama: sopstvena oprema, sloboda u organizaciji vremena, ugovor bez zabrane rada za druge.</li>
+</ol>
+
+<h2>Kako u Fakturku</h2>
+<p>Za kriterijum 6 treba ti udeo jednog klijenta u ukupnom prometu. U <a href="../">Fakturku</a> otvori <b>Arhivu</b>, izaberi godinu i ispod liste vidiš ukupan promet. Zatim u pretragu upiši ime klijenta, i zbir ispod liste pokazuje promet samo od njega. Kad podeliš ta dva broja, imaš udeo. Za fakture u evrima upiši iznos u dinarima ili kurs, da bi i one ušle u zbir.</p>
+<p>Godina iz filtera je kalendarska, a test gleda 12 meseci. Kad se približiš 70%, uradi tačan obračun za odgovarajući period. Više o praćenju prometa piše u članku o <a href="kpo-knjiga-i-limiti-pausal-pdv.html">KPO knjizi i limitima od 6 i 8 miliona</a>.</p>
+''',
+related=['faktura-za-inostranog-klijenta', 'kpo-knjiga-i-limiti-pausal-pdv'],
+))
+
 BY = {a['slug']: a for a in A}
 
 def page(title, desc, url, body_html, jsonld, og_type='article'):
@@ -366,7 +431,7 @@ os.makedirs('clanci', exist_ok=True)
 for a in A:
     url = f"{SITE}clanci/{a['slug']}.html"
     pub, mod = a.get('date', DATE), a.get('modified', a.get('date', DATE))
-    meta = f"Objavljeno {a.get('date_sr', DATE_SR)}" + (f", ažurirano {a['modified_sr']}" if a.get('modified_sr') else '')
+    meta = f"Objavljeno {sr_date(pub)}" + (f", ažurirano {sr_date(mod)}" if mod != pub else '')
     rel = ''.join(f'<li><a href="{r}.html">{html.escape(BY[r]["title"])}</a></li>' for r in a['related'])
     body = f'''    <nav class="crumbs"><a href="../">Fakturko</a> / <a href="./">Članci</a></nav>
     <article>
@@ -384,13 +449,13 @@ for a in A:
           "publisher": {"@type": "Organization", "name": "Bitcrafta", "url": "https://www.bitcrafta.com"}}
     open(f"clanci/{a['slug']}.html", 'w', encoding='utf8', newline='\n').write(page(a['title'], a['desc'], url, body, ld))
 
-items = ''.join(f'<li><a href="{a["slug"]}.html">{html.escape(a["title"])}</a><p>{html.escape(a["desc"])}</p></li>' for a in A)
+items = ''.join(f'<li><a href="{a["slug"]}.html">{html.escape(a["title"])}</a><p>{html.escape(a["desc"])}</p></li>' for a in sorted(A, key=lambda a: a.get('date', DATE), reverse=True))
 body = f'''    <nav class="crumbs"><a href="../">Fakturko</a> / Članci</nav>
     <h1>Članci o fakturisanju za preduzetnike</h1>
-    <p class="lede">Kratki vodiči o fakturama, IPS QR kodu, šiframa plaćanja, KPO knjizi, limitima i SEF-u, za preduzetnike u Srbiji.</p>
+    <p class="lede">Kratki vodiči o fakturama, IPS QR kodu, šiframa plaćanja, KPO knjizi, limitima, testu samostalnosti i SEF-u, za preduzetnike u Srbiji.</p>
     <ul class="list">{items}</ul>'''
 ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Članci o fakturisanju za preduzetnike", "url": SITE + "clanci/", "inLanguage": "sr"}
-open('clanci/index.html', 'w', encoding='utf8', newline='\n').write(page('Članci o fakturisanju za preduzetnike', 'Vodiči za preduzetnike u Srbiji: kako napraviti fakturu, IPS QR kod, šifre plaćanja, fakture za inostrane klijente, KPO knjiga, limiti za paušal i PDV i SEF.', SITE + 'clanci/', body, ld, og_type='website'))
+open('clanci/index.html', 'w', encoding='utf8', newline='\n').write(page('Članci o fakturisanju za preduzetnike', 'Vodiči za preduzetnike u Srbiji: kako napraviti fakturu, IPS QR kod, šifre plaćanja, fakture za inostrane klijente, KPO knjiga, limiti za paušal i PDV, test samostalnosti i SEF.', SITE + 'clanci/', body, ld, og_type='website'))
 
 LAST = max([DATE] + [a.get('modified', a.get('date', DATE)) for a in A])
 urls = [(SITE, LAST), (SITE + 'clanci/', LAST)] + [(f"{SITE}clanci/{a['slug']}.html", a.get('modified', a.get('date', DATE))) for a in A]
