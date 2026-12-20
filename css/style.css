@@ -146,7 +146,7 @@ dialog::backdrop { background: rgba(10, 14, 20, .45); }
    ========================================================= */
 .sheet {
   --p-ink: #14181d; --p-muted: #636b76; --p-line: #dfe3e8; --p-soft: #f3f5f7; --p-accent: #1d4e6e;
-  width: 210mm; min-height: 297mm; padding: 18mm 18mm 14mm;
+  width: 210mm; min-height: 297mm; padding: 16mm 18mm 12mm;
   background: #fff; color: var(--p-ink);
   font: 10pt/1.5 var(--font-ui);
   display: flex; flex-direction: column;
@@ -160,7 +160,7 @@ dialog::backdrop { background: rgba(10, 14, 20, .45); }
 .inv-meta dt { color: var(--p-muted); }
 .inv-meta dd { margin: 0; font-weight: 500; }
 
-.inv-title { margin: 12mm 0 8mm; display: flex; align-items: baseline; gap: 4mm; border-bottom: 2px solid var(--p-ink); padding-bottom: 3mm; }
+.inv-title { margin: 10mm 0 7mm; display: flex; align-items: baseline; gap: 4mm; border-bottom: 2px solid var(--p-ink); padding-bottom: 3mm; }
 .inv-title span { font-size: 24pt; font-weight: 300; letter-spacing: -0.01em; }
 .inv-title strong { font-size: 20pt; font-weight: 500; color: var(--p-accent); }
 
@@ -175,12 +175,12 @@ dialog::backdrop { background: rgba(10, 14, 20, .45); }
 .kv span:first-child { color: var(--p-muted); }
 .inv-missing { color: #b42318; font-style: italic; }
 
-.inv-items { width: 100%; border-collapse: collapse; margin-top: 10mm; }
+.inv-items { width: 100%; border-collapse: collapse; margin-top: 8mm; }
 .inv-items th {
   text-align: left; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .1em; color: var(--p-muted); font-weight: 600;
   padding: 0 0 2.5mm; border-bottom: 1px solid var(--p-ink);
 }
-.inv-items td { padding: 3.5mm 0; border-bottom: 1px solid var(--p-line); font-variant-numeric: tabular-nums; }
+.inv-items td { padding: 3mm 0; border-bottom: 1px solid var(--p-line); font-variant-numeric: tabular-nums; }
 .inv-items th:nth-child(n+2), .inv-items td:nth-child(n+2) { text-align: right; width: 22mm; }
 .inv-items th:last-child, .inv-items td:last-child { width: 38mm; font-family: var(--font-mono); }
 .inv-items th:last-child { font-family: var(--font-ui); }
@@ -193,11 +193,11 @@ dialog::backdrop { background: rgba(10, 14, 20, .45); }
 .inv-total span { font-size: 8pt; text-transform: uppercase; letter-spacing: .1em; color: var(--p-muted); font-weight: 600; }
 .inv-total strong { font-size: 16pt; font-weight: 600; }
 
-.inv-notes { margin-top: 9mm; display: grid; grid-template-columns: 1fr; gap: 5mm; font-size: 9pt; }
+.inv-notes { margin-top: 7mm; display: grid; grid-template-columns: 1fr; gap: 4mm; font-size: 9pt; }
 .inv-notes p { margin: 0; }
 /* Plaćanje: račun i rok kao na uplatnici (iznos je već u Ukupno), napomena ispod */
 .inv-pay { border-top: 1px solid var(--p-ink); border-bottom: 1px solid var(--p-line); padding: 3mm 0 3.5mm; }
-.inv-pay-grid { display: grid; grid-template-columns: max-content max-content; margin: 0.5mm 0 3mm; }
+.inv-pay-grid { display: flex; flex-wrap: wrap; row-gap: 2mm; margin: 0.5mm 0 3mm; }
 .inv-pay-grid > div { display: flex; flex-direction: column; gap: 1mm; padding: 0 8mm; border-left: 1px solid var(--p-line); }
 .inv-pay-grid > div:first-child { padding-left: 0; border-left: 0; }
 .inv-pay-grid span { font-size: 7.5pt; color: var(--p-muted); }
@@ -205,13 +205,13 @@ dialog::backdrop { background: rgba(10, 14, 20, .45); }
 .inv-pay-grid > div:first-child strong { color: var(--p-accent); }
 .inv-pay-note { color: var(--p-muted); font-size: 8.5pt; }
 
-.inv-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; margin: 7mm 0 5mm; }
+.inv-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; margin: 6mm 0 4mm; }
 .inv-qr { display: flex; align-items: center; gap: 4mm; max-width: 90mm; }
 .inv-qr svg { width: 27mm; height: 27mm; flex: none; display: block; }
 .inv-qr div { display: flex; flex-direction: column; gap: 1mm; font-size: 8pt; color: var(--p-muted); line-height: 1.35; }
 .inv-qr b { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .12em; color: var(--p-accent); font-weight: 600; }
 .inv-sign { margin-left: auto; width: 70mm; text-align: center; font-size: 9.5pt; }
-.inv-sign-line { border-bottom: 1px solid var(--p-ink); height: 12mm; margin-bottom: 1.5mm; }
+.inv-sign-line { border-bottom: 1px solid var(--p-ink); height: 10mm; margin-bottom: 1.5mm; }
 
 .inv-foot {
   margin-top: auto; padding-top: 4mm; border-top: 1px solid var(--p-line);
@@ -227,6 +227,7 @@ dialog::backdrop { background: rgba(10, 14, 20, .45); }
   .preview-pane { position: static; }
   .sheet-fit { height: auto !important; max-width: none; }
   .sheet { transform: none !important; box-shadow: none; height: 297mm; min-height: 0; overflow: hidden; }
+  .sheet.multi { height: auto; overflow: visible; } /* duža faktura: druga strana umesto odsecanja */
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
@@ -278,4 +279,81 @@ html[lang="en"] .about-inner[lang="sr-Latn"], html:not([lang="en"]) .about-inner
 
 @media print {
   .about, .site-foot, .notice { display: none !important; }
+}
+
+/* ---------- Arhiva i limiti ---------- */
+.hint.info { color: var(--muted); }
+dialog.wide { width: min(980px, calc(100vw - 32px)); }
+.arc { max-height: min(88vh, 860px); }
+.arc .mgr-tools select { padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.limits { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; padding: 4px 16px 12px; }
+.limits .hint, .limit-note { grid-column: 1 / -1; margin: 0; font-size: 12px; }
+.limit { display: grid; gap: 5px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.limit-top, .limit-sub { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.limit-top b { font-size: 13px; font-weight: 600; }
+.limit-top .mono { font-size: 14px; font-weight: 500; }
+.limit-sub { font-size: 11.5px; color: var(--muted); }
+.limit-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.limit-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .3s; }
+.limit.warn .limit-bar i { background: #d29922; }
+.limit.over .limit-bar i { background: var(--danger); }
+.limit.over .limit-sub span:last-child { color: var(--danger); font-weight: 600; }
+
+.arc-list { overflow: auto; flex: 1 1 auto; min-height: 80px; padding: 0 8px 8px; border-top: 1px solid var(--line); }
+.arc-row {
+  display: grid; grid-template-columns: minmax(150px, 1.1fr) minmax(140px, 1.4fr) minmax(130px, 1fr) minmax(130px, .9fr) 190px;
+  gap: 4px 14px; align-items: center; padding: 9px 8px; border-bottom: 1px solid var(--line);
+}
+.arc-row.current { background: var(--accent-soft); border-radius: 8px; }
+.arc-row > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.arc-row small { color: var(--muted); font-size: 12px; }
+.arc-client span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arc-amount { align-items: flex-end; }
+.arc-amount input { width: 120px; padding: 3px 6px; font-size: 12px; text-align: right; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); }
+.arc-actions { flex-direction: row !important; align-items: center; gap: 12px !important; justify-content: flex-end; }
+.badge { align-self: flex-start; padding: 0 6px; border-radius: 4px; font-size: 11px !important; background: var(--accent-soft); color: var(--ink) !important; }
+.badge.proforma { background: transparent; border: 1px solid var(--line); }
+.badge.advance { background: #f5ead3; color: #6b4a07 !important; }
+.late-text { color: var(--danger) !important; font-weight: 600; }
+.arc-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px 14px; border-top: 1px solid var(--line); }
+.arc-kpo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+@media (prefers-color-scheme: dark) { .badge.advance { background: #3a2f17; color: #f0d595 !important; } }
+@media (max-width: 760px) {
+  .limits { grid-template-columns: 1fr; }
+  .arc { max-height: 92vh; }
+  .arc .mgr-tools { flex-wrap: wrap; }
+  .arc .mgr-tools input { flex: 1 1 100%; }
+  .arc .mgr-tools select { flex: 1; }
+  .limit-note { display: none; }
+  .arc-row { grid-template-columns: 1fr auto; }
+  .arc-amount { align-items: flex-end; }
+  .arc-status { grid-column: 1; }
+  .arc-actions { grid-column: 2; }
+}
+
+/* Plaćanje: banka za devizne uplate */
+.inv-pay-bank { margin: -1mm 0 2mm !important; font-size: 8.5pt; }
+.inv-pay-bank span { color: var(--p-muted); margin-right: 2mm; }
+
+/* ---------- KPO knjiga (samo za štampu) ---------- */
+.kpo { display: none; }
+@page kpo { size: A4; margin: 14mm 12mm; }
+@media print {
+  body.print-kpo .layout, body.print-kpo .about, body.print-kpo .site-foot, body.print-kpo .topbar { display: none !important; }
+  body.print-kpo .kpo { display: block; page: kpo; color: #000; font: 9pt/1.4 var(--font-ui); }
+  .kpo-head { display: flex; justify-content: space-between; gap: 10mm; margin-bottom: 6mm; }
+  .kpo-head small { font-size: 8pt; text-transform: uppercase; letter-spacing: .1em; color: #555; }
+  .kpo-head h1 { margin: 1mm 0 0; font-size: 13pt; font-weight: 600; max-width: 95mm; }
+  .kpo-head dl { margin: 0; display: grid; gap: 1mm; font-size: 9pt; }
+  .kpo-head dl div { display: grid; grid-template-columns: 20mm auto; }
+  .kpo-head dt { color: #555; }
+  .kpo-head dd { margin: 0; }
+  .kpo table { width: 100%; border-collapse: collapse; }
+  .kpo th, .kpo td { border: 1px solid #000; padding: 1.5mm 2mm; vertical-align: top; }
+  .kpo th { font-size: 8pt; font-weight: 600; text-align: center; }
+  .kpo .kpo-nums th { font-weight: 400; padding: .5mm; }
+  .kpo td:first-child { text-align: center; width: 14mm; }
+  .kpo td:nth-child(n+3) { text-align: right; width: 30mm; white-space: nowrap; }
+  .kpo tfoot td { font-weight: 600; }
+  .kpo tr { break-inside: avoid; }
 }

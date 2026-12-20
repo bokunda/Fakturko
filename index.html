@@ -46,6 +46,7 @@
         <button type="button" data-lang="sr" data-umami-event="app-language" data-umami-event-lang="sr">SR</button><button type="button" data-lang="en" data-umami-event="app-language" data-umami-event-lang="en">EN</button>
       </div>
       <button class="btn ghost" id="btn-new" type="button" data-i18n="btn.new" data-umami-event="new-invoice">Nova faktura</button>
+      <button class="btn ghost" id="btn-archive" type="button" data-i18n="btn.archive" data-umami-event="archive">Arhiva</button>
       <button class="btn ghost" id="btn-export" type="button" data-i18n="btn.export" data-umami-event="export">Izvezi podatke</button>
       <label class="btn ghost" for="file-import" data-i18n="btn.import">Uvezi</label>
       <input type="file" id="file-import" accept="application/json" hidden>
@@ -81,6 +82,14 @@
       <section class="group">
         <h2 data-i18n="sec.invoice">Faktura</h2>
         <div class="grid2">
+          <label class="field"><span data-i18n="f.docType">Vrsta dokumenta</span><select id="f-doc-type">
+            <option value="invoice" data-i18n="doc.invoice">Faktura</option><option value="proforma" data-i18n="doc.proforma">Predračun</option><option value="advance" data-i18n="doc.advance">Avansni račun</option>
+          </select></label>
+          <label class="field"><span data-i18n="f.currency">Valuta</span><select id="f-currency">
+            <option>RSD</option><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option>
+          </select></label>
+          <label class="field span2" id="rate-field" hidden><span id="f-rate-label"></span><input type="text" id="f-rate" inputmode="decimal" class="mono"><small class="muted" data-i18n="f.rateHint"></small></label>
+          <p class="hint span2" id="fx-hint" hidden data-i18n="fx.noIban"></p>
           <label class="field span2">
             <span class="field-row"><span data-i18n="f.number">Broj fakture</span> <button type="button" class="link" id="btn-auto-no" hidden data-i18n="f.autoNo">vrati automatski</button></span>
             <input type="text" id="f-number" class="mono">
@@ -130,6 +139,8 @@
         <div><h3>IPS QR kod za plaćanje</h3><p>Na fakturi je QR kod po standardu Narodne banke Srbije. Klijent ga skenira u aplikaciji banke i plaća bez prepisivanja računa i iznosa.</p></div>
         <div><h3>Podaci ostaju kod tebe</h3><p>Nema registracije, naloga ni kolačića. Podaci sa faktura se čuvaju samo u tvom pregledaču, a rezervnu kopiju praviš izvozom u fajl.</p></div>
         <div><h3>Srpski i engleski</h3><p>Fakturu za inostranog klijenta izdaješ na engleskom, a aplikaciju koristiš na jeziku koji ti odgovara.</p></div>
+        <div><h3>Arhiva, KPO knjiga i limiti</h3><p>Svaka odštampana faktura ostaje u arhivi, gde je označiš kao plaćenu ili dupliraš za sledeći mesec. Iz arhive izvoziš KPO knjigu i pratiš koliko ti je ostalo do limita od 6 i 8 miliona dinara.</p></div>
+        <div><h3>Devizne fakture i predračuni</h3><p>Fakturiši u evrima ili dolarima, sa IBAN-om i SWIFT kodom za uplatu iz inostranstva. Pored faktura praviš i predračune i avansne račune, sa posebnim brojanjem.</p></div>
         <div><h3>Otvoren kod</h3><p>Fakturko je besplatan i otvorenog koda (MIT licenca). Možeš ga koristiti ovde ili postaviti na svoj server.</p></div>
       </div>
       <h2>Česta pitanja</h2>
@@ -154,6 +165,8 @@
         <div><h3>IPS QR payment code</h3><p>Each invoice carries a QR code in the National Bank of Serbia standard. Clients scan it in their banking app and pay without retyping anything.</p></div>
         <div><h3>Your data stays with you</h3><p>No sign-up, no account, no cookies. Invoice data is stored only in your browser, and you back it up by exporting to a file. We count anonymous visits only (self-hosted Umami).</p></div>
         <div><h3>Serbian and English</h3><p>Issue invoices in English for foreign clients and use the app in whichever language suits you.</p></div>
+        <div><h3>Archive, KPO book and limits</h3><p>Every printed invoice is kept in the archive, where you mark it as paid or duplicate it for next month. Export the KPO book and track how close you are to the 6 and 8 million dinar limits.</p></div>
+        <div><h3>Foreign currency and proformas</h3><p>Invoice in EUR or USD with IBAN and SWIFT for payments from abroad. Proformas and advance invoices are numbered separately.</p></div>
         <div><h3>Open source</h3><p>Fakturko is free and open source (MIT). Use it here or host it on your own server.</p></div>
       </div>
     </div>
@@ -168,6 +181,35 @@
       <a href="https://www.bitcrafta.com" rel="noopener" target="_blank" class="powered"><span data-i18n="foot.powered">Napravio</span> <b>Bitcrafta</b></a>
     </nav>
   </footer>
+
+  <dialog id="archive" class="wide">
+    <div class="mgr arc">
+      <div class="mgr-head">
+        <h3 data-i18n="arc.title">Arhiva izdatih dokumenata</h3>
+        <button type="button" class="icon-btn" id="arc-close" data-i18n-aria="mgr.close" aria-label="Zatvori">✕</button>
+      </div>
+      <section class="limits" id="limits"></section>
+      <div class="mgr-tools">
+        <input type="search" id="arc-search" data-i18n-ph="arc.search" placeholder="Pretraži…">
+        <select id="arc-year"></select>
+        <select id="arc-type">
+          <option value="" data-i18n="arc.allTypes">Sve vrste</option>
+          <option value="invoice" data-i18n="doc.invoice">Faktura</option><option value="proforma" data-i18n="doc.proforma">Predračun</option><option value="advance" data-i18n="doc.advance">Avansni račun</option>
+        </select>
+      </div>
+      <div class="arc-list" id="arc-list"></div>
+      <div class="arc-foot">
+        <span id="arc-sum" class="muted"></span>
+        <span class="arc-kpo">
+          <span id="kpo-year" class="muted"></span>
+          <button type="button" class="btn ghost small" id="btn-kpo-csv" data-i18n="kpo.csv" data-umami-event="kpo-csv">KPO knjiga (CSV)</button>
+          <button type="button" class="btn ghost small" id="btn-kpo-print" data-i18n="kpo.print" data-umami-event="kpo-print">Štampaj KPO knjigu</button>
+        </span>
+      </div>
+    </div>
+  </dialog>
+
+  <article id="kpo" class="kpo" lang="sr-Latn"></article>
 
   <dialog id="manager">
     <div class="mgr">

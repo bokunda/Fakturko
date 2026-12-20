@@ -53,6 +53,7 @@
     catch (e) { alert(I18N.t('err.save') + e.message); }
   }
 
+  const seqKey = (date, type) => (type && type !== 'invoice' ? type + ':' + date : date);
   const uid = (p) => p + '-' + Math.random().toString(36).slice(2, 9);
 
   window.Store = {
@@ -71,17 +72,40 @@
       save();
     },
     // Poslednji izdati redni broj po datumu — za automatsko numerisanje.
-    lastSeq: (date) => (db.issued || {})[date] || 0,
-    markIssued(date, seq) {
+    // Fakture koriste ključ „datum“ (kao ranije), predračuni i avansi „vrsta:datum“ (posebno brojanje).
+    lastSeq: (date, type = 'invoice') => (db.issued || {})[seqKey(date, type)] || 0,
+    markIssued(date, seq, type = 'invoice') {
       db.issued = db.issued || {};
-      db.issued[date] = Math.max(db.issued[date] || 0, seq);
+      const k = seqKey(date, type);
+      db.issued[k] = Math.max(db.issued[k] || 0, seq);
+      save();
+    },
+    // Arhiva izdatih dokumenata (čuva se pri štampi)
+    invoices: () => db.invoices || [],
+    getInvoice: (id) => (db.invoices || []).find((x) => x.id === id) || null,
+    findInvoice: (type, no) => (db.invoices || []).find((x) => x.type === type && x.no === no) || null,
+    saveInvoice(rec) {
+      db.invoices = db.invoices || [];
+      if (!rec.id) rec.id = uid('in');
+      const i = db.invoices.findIndex((x) => x.id === rec.id);
+      if (i >= 0) db.invoices[i] = { ...db.invoices[i], ...rec }; else db.invoices.push(rec);
+      save();
+      return rec;
+    },
+    updateInvoice(id, patch) {
+      const rec = (db.invoices || []).find((x) => x.id === id);
+      if (rec) { Object.assign(rec, patch); save(); }
+      return rec;
+    },
+    removeInvoice(id) {
+      db.invoices = (db.invoices || []).filter((x) => x.id !== id);
       save();
     },
     getDraft: () => db.draft,
     setDraft(d) { db.draft = d; save(); },
     exportJSON() { db.lastExport = new Date().toISOString(); save(); return JSON.stringify(db, null, 2); },
     lastExport: () => db.lastExport || null,
-    issuedCount: () => Object.values(db.issued || {}).reduce((a, b) => a + b, 0),
+    issuedCount: () => Math.max(Object.values(db.issued || {}).reduce((a, b) => a + b, 0), (db.invoices || []).length),
     // „Popuni primerom“: dodaje izmišljene podatke (bez duplikata po id-ju)
     loadExample() {
       const ex = (window.FAKTURKO_EXAMPLE && window.FAKTURKO_EXAMPLE.seed) || {};

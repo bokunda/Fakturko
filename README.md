@@ -13,6 +13,11 @@ A simple invoice generator for sole proprietors (*preduzetnici*) in Serbia. Pick
 - **Saved templates**: agencies (logo, website), service providers, bank accounts, clients and services. Pick with a click, search, add, edit and delete.
 - **Invoice number** `YYYYMMDD/N`: date plus the sequence number for that day, suggested automatically and editable by hand.
 - **IPS QR code** following the NBS (National Bank of Serbia) standard (`K:PR`): account, payee, amount, payer, payment code and purpose. Before the code is shown, the account check digits (MOD 97), the amount and the payment code are validated.
+- **Proformas and advance invoices** (*predračun*, *avansni račun*), numbered separately (`P-20261127/1`, `A-20261127/1`).
+- **Foreign currency invoices** (EUR, USD, GBP, CHF) with IBAN, SWIFT and bank details on the invoice. An optional NBS middle rate gives the RSD amount for the archive and the KPO book. The IPS QR code is only shown for RSD.
+- **Archive** of issued documents: every printed document is saved, with search and filters by year and type. Mark invoices as paid (overdue ones are highlighted), reopen them, duplicate them for next month or turn a proforma into an invoice.
+- **Turnover limits**: progress toward the flat-rate tax limit (6,000,000 RSD per calendar year) and the VAT limit (8,000,000 RSD in any 12 months), from invoices and advance invoices in the archive.
+- **KPO book** (*knjiga o ostvarenom prometu paušalno oporezovanih obveznika*) for a year, as CSV (opens in Excel) or printed.
 - **Print to PDF** through the browser. Text stays real, selectable text and Serbian characters (č, ć, š, đ, ž) work. The file name is suggested automatically (`agency_20261127_1.pdf`).
 - **Two languages**: Serbian and English, for both the app and the invoice. Default texts (VAT note, comment) follow the invoice language unless you edited them.
 - **Export and import** of all data as a JSON file, for backups.
@@ -74,6 +79,8 @@ Manual deploy: `SSH_TARGET=deploy@example.com SSH_KEY=~/.ssh/key sh deploy/deplo
 - The default payment code (*šifra plaćanja*) is **221**. Check with your accountant whether you need a different one.
 - The payee name in the IPS QR code is limited to 70 characters. Set it per account (Račun → ✎).
 - The default VAT note is for sole proprietors outside the VAT system. Change it if that does not apply to you.
+- Limits and the KPO book are calculated from the archive by document date, and are only as complete as the archive. They are a guide, not a replacement for your accountant.
+- Reopening an archived document uses the current templates (client, account). If you changed a client's details since, the reprint shows the new details.
 
 ## License
 

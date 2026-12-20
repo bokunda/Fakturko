@@ -31,8 +31,11 @@
     },
     accounts: {
       title: 'col.accounts', one: 'pick.accounts',
-      fields: [{ k: 'number', l: 'fld.number', req: true }, { k: 'bank', l: 'fld.bank' }, { k: 'payee', l: 'fld.payee' }],
-      main: (x) => x.number, sub: (x) => x.bank,
+      fields: [
+        { k: 'number', l: 'fld.number' }, { k: 'bank', l: 'fld.bank' }, { k: 'payee', l: 'fld.payee' },
+        { k: 'iban', l: 'fld.iban' }, { k: 'swift', l: 'fld.swift' }, { k: 'bankInfo', l: 'fld.bankInfo', type: 'textarea' },
+      ],
+      main: (x) => x.number || x.iban, sub: (x) => [x.bank, x.number && x.iban, x.swift].filter(Boolean).join(' · '),
     },
     clients: {
       title: 'col.clients', one: 'pick.clients',
@@ -53,12 +56,13 @@
   const PICK_KEY = { agencies: 'agencyId', providers: 'providerId', accounts: 'accountId', clients: 'clientId' };
 
   /* ---------- Formatiranje ---------- */
-  const today = () => new Date().toISOString().slice(0, 10);
   const addDays = (iso, n) => {
     if (!iso) return '';
     const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return isoDate(d);
   };
+  const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const today = () => isoDate(new Date()); // lokalni datum (toISOString je UTC, pa posle ponoći daje juče)
   const num = (v) => parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.')) || 0;
 
   /* ---------- Stanje (nacrt fakture) ---------- */
@@ -70,11 +74,12 @@
       providerId: prov?.id || null,
       accountId: Store.list('accounts')[0]?.id || null,
       clientId: Store.list('clients')[0]?.id || null,
-      date: today(), serviceDate: today(), seq: Store.lastSeq(today()) + 1, due: 10, number: '', numberManual: false,
+      date: today(), serviceDate: today(), seq: Store.lastSeq(today(), 'invoice') + 1, due: 10, number: '', numberManual: false,
       place: prov?.place || '',
       items: [{ name: svc?.name || '', unit: svc?.unit || '1', qty: 1, price: 0 }],
       ...I18N.defaults(I18N.lang), invLang: I18N.lang,
       ips: true, sf: '221',
+      docType: 'invoice', currency: 'RSD', rate: '', archiveId: null,
     };
   }
   let st = Object.assign(defaults(), Store.getDraft() || {});
@@ -83,9 +88,15 @@
   const persist = () => Store.setDraft(st);
 
   // Broj = datum + redni broj u danu (npr. 20261127/1). Ručna izmena ima prednost.
-  const autoNo = () => (st.date || today()).replace(/-/g, '') + '/' + (st.seq || 1);
+  // Predračuni i avansni računi imaju prefiks i posebno brojanje (P-20261127/1, A-20261127/1).
+  const PREFIX = { proforma: 'P-', advance: 'A-' };
+  const autoNo = () => (PREFIX[st.docType] || '') + (st.date || today()).replace(/-/g, '') + '/' + (st.seq || 1);
   const invoiceNo = () => (st.numberManual && st.number) || autoNo();
-  const nextSeq = (date) => (Store.lastSeq(date) || 0) + 1;
+  const nextSeq = (date, type = st.docType) => (Store.lastSeq(date, type) || 0) + 1;
+  const isFx = () => (st.currency || 'RSD') !== 'RSD';
+  const totalOf = (items) => items.reduce((s, it) => s + num(it.qty) * num(it.price), 0);
+  const round2 = (n) => Math.round(n * 100) / 100;
+  const docName = (type, l = I18N.lang) => I18N.tr(l, 'doc.' + (type || 'invoice'));
   const fileName = () => {
     const ag = Store.get('agencies', st.agencyId);
     const slug = (ag?.name || 'faktura').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
@@ -116,7 +127,7 @@
         <label class="field span">${t('items.name')}<input list="services-list" data-k="name" value="${esc(it.name)}"></label>
         <label class="field">${t('items.unit')}<input data-k="unit" value="${esc(it.unit)}"></label>
         <label class="field">${t('items.qty')}<input data-k="qty" inputmode="decimal" value="${esc(it.qty)}"></label>
-        <label class="field">${t('items.price')}<input data-k="price" inputmode="decimal" value="${esc(it.price)}"></label>
+        <label class="field">${t('items.price', { cur: st.currency || 'RSD' })}<input data-k="price" inputmode="decimal" value="${esc(it.price)}"></label>
         <button type="button" class="icon-btn del" title="${t('items.remove')}" aria-label="${t('items.remove')}" ${st.items.length < 2 ? 'disabled' : ''}>✕</button>
       </div>`).join('');
   }
@@ -148,31 +159,59 @@
     const pr = Store.get('providers', st.providerId) || {};
     const ac = Store.get('accounts', st.accountId) || {};
     const cl = Store.get('clients', st.clientId);
-    const total = st.items.reduce((s, it) => s + num(it.qty) * num(it.price), 0);
+    const total = totalOf(st.items);
     const due = Math.max(0, Math.round(num(st.due)));
+    const type = st.docType || 'invoice', cur = st.currency || 'RSD', fx = isFx();
     const L = st.invLang;
     const it_ = (k, v) => I18N.tr(L, k, v); // tekst na fakturi
     const fmtDate = (iso) => I18N.date(L, iso), fmtMoney = (n) => I18N.money(L, n);
+    const title = it_('inv.title.' + type);
     const noEl = $('#f-number');
     if (document.activeElement !== noEl) noEl.value = invoiceNo();
     $('#btn-auto-no').hidden = !st.numberManual;
+    $('#rate-field').hidden = !fx;
+    $('#f-rate-label').textContent = t('f.rate', { cur });
+    $('#fx-hint').hidden = !fx || type === 'advance' || !!ac.iban || !st.accountId;
 
-    // IPS QR (NBS): primalac = naziv iz računa, ili pružalac + adresa
+    // IPS QR (NBS): samo dinari; primalac = naziv iz računa, ili pružalac + adresa
     let qrHtml = '';
     const hint = $('#ips-hint');
-    if (st.ips) {
+    hint.classList.toggle('info', fx);
+    if (st.ips && fx) { hint.hidden = type === 'advance'; hint.textContent = t('ips.fx'); }
+    else if (st.ips && type !== 'advance') {
       const ips = IPS.build({
         account: ac.number,
         payee: ac.payee || [pr.name, pr.address].filter(Boolean).join(', '),
         amount: total,
         payer: cl?.name,
         code: st.sf,
-        purpose: 'Faktura ' + invoiceNo(),
+        purpose: (type === 'proforma' ? 'Predracun ' : 'Faktura ') + invoiceNo(),
       });
       hint.hidden = ips.ok || !ac.number; // bez izabranog računa poruka samo smeta (prazna aplikacija)
       hint.textContent = ips.ok ? '' : t('ips.hidden', { errors: ips.errors.map((e) => t('ips.err.' + e)).join(', ') });
       if (ips.ok) qrHtml = `<div class="inv-qr">${IPS.svg(ips.text)}<div><b>IPS QR</b><span>${it_('inv.qr')}</span></div></div>`;
     } else hint.hidden = true;
+
+    // Plaćanje: dinarski račun ili IBAN/SWIFT za devizne uplate. Avansni račun je već plaćen.
+    const payCell = (label, value, cls = '') => (value ? `<div class="${cls}"><span>${label}</span><strong class="mono">${esc(value)}</strong></div>` : '');
+    let pay = '';
+    if (type !== 'advance') {
+      const cells = fx && ac.iban
+        ? payCell(it_('inv.iban'), ac.iban, 'acc') + payCell(it_('inv.swift'), ac.swift)
+        : payCell(it_('inv.account'), ac.number || ac.iban || '—', 'acc');
+      pay = `
+        <section class="inv-pay">
+          <h4>${it_('inv.payment')}</h4>
+          <div class="inv-pay-grid">
+            ${cells}
+            <div><span>${it_('inv.dueDate')}</span><strong>${fmtDate(addDays(st.date, due))}</strong></div>
+          </div>
+          ${fx && ac.bankInfo ? `<p class="inv-pay-bank"><span>${it_('inv.bank')}</span> ${esc(ac.bankInfo).replace(/\n/g, ', ')}</p>` : ''}
+          <p class="inv-pay-note">${it_(fx ? 'inv.payNoteFx' : 'inv.payNote', { days: due, words: I18N.words(L, due), cur })}</p>
+          ${type === 'proforma' ? `<p class="inv-pay-note">${it_('inv.proformaNote')}</p>` : ''}
+        </section>`;
+    }
+    const docNote = type === 'advance' ? `<section><h4>${it_('inv.noteHead')}</h4><p>${it_('inv.advanceNote')}</p></section>` : '';
 
     // isti redosled za obe strane; prikazuje se samo ono što je uneto
     const details = (x) => kv(it_('inv.pib'), x.pib) + kv(it_('inv.mb'), x.mb) + kv(it_('inv.address'), x.address, false) + kv(it_('inv.phone'), x.phone) + kv(it_('inv.email'), x.email);
@@ -182,12 +221,12 @@
         <div class="inv-logo">${ag.logo ? `<img src="${esc(ag.logo)}" alt="${esc(ag.name)}">` : `<span class="inv-logo-text">${esc(ag.name || '')}</span>`}</div>
         <dl class="inv-meta">
           <div><dt>${it_('inv.date')}</dt><dd>${fmtDate(st.date)}</dd></div>
-          <div><dt>${it_('inv.serviceDate')}</dt><dd>${fmtDate(st.serviceDate)}</dd></div>
+          ${type === 'proforma' ? '' : `<div><dt>${it_(type === 'advance' ? 'inv.advanceDate' : 'inv.serviceDate')}</dt><dd>${fmtDate(st.serviceDate)}</dd></div>`}
           <div><dt>${it_('inv.place')}</dt><dd>${esc(st.place)}</dd></div>
         </dl>
       </header>
 
-      <div class="inv-title"><span>${it_('inv.title')}</span><strong class="mono">${esc(invoiceNo())}</strong></div>
+      <div class="inv-title"><span>${title}</span><strong class="mono">${esc(invoiceNo())}</strong></div>
 
       <div class="inv-parties">
         <section>
@@ -206,17 +245,11 @@
         <thead><tr><th>${it_('inv.name')}</th><th>${it_('inv.unit')}</th><th>${it_('inv.qty')}</th><th>${it_('inv.amount')}</th></tr></thead>
         <tbody>${st.items.map((it) => `<tr><td>${esc(it.name)}</td><td>${esc(it.unit)}</td><td>${esc(it.qty)}</td><td>${fmtMoney(num(it.qty) * num(it.price))}</td></tr>`).join('')}</tbody>
       </table>
-      <div class="inv-total"><span>${it_('inv.total')}</span><strong class="mono">${fmtMoney(total)}</strong></div>
+      <div class="inv-total"><span>${it_(type === 'advance' ? 'inv.totalAdvance' : 'inv.total', { cur })}</span><strong class="mono">${fmtMoney(total)}</strong></div>
 
       <div class="inv-notes">
-        <section class="inv-pay">
-          <h4>${it_('inv.payment')}</h4>
-          <div class="inv-pay-grid">
-            <div><span>${it_('inv.account')}</span><strong class="mono">${esc(ac.number || '—')}</strong></div>
-            <div><span>${it_('inv.dueDate')}</span><strong>${fmtDate(addDays(st.date, due))}</strong></div>
-          </div>
-          <p class="inv-pay-note">${it_('inv.payNote', { days: due, words: I18N.words(L, due) })}</p>
-        </section>
+        ${pay}
+        ${docNote}
         ${st.tax ? `<section><h4>${it_('inv.taxHead')}</h4><p>${nl2br(st.tax)}</p></section>` : ''}
         ${st.comment ? `<section><h4>${it_('inv.commentHead')}</h4><p>${nl2br(st.comment)}</p></section>` : ''}
       </div>
@@ -229,12 +262,17 @@
           <div>${esc(pr.signer || '')}</div>
         </div>
       </div>
-      <footer class="inv-foot"><span>${esc(ag.website || '')}</span><span>${esc(ag.name || '')} · ${it_('inv.title')} ${esc(invoiceNo())}</span></footer>`;
+      <footer class="inv-foot"><span>${esc(ag.website || '')}</span><span>${esc(ag.name || '')} · ${title} ${esc(invoiceNo())}</span></footer>`;
     fitSheet();
   }
 
   function fitSheet() {
     const fit = $('#sheet-fit'), sheet = $('#sheet');
+    sheet.classList.remove('multi');
+    sheet.style.minHeight = '0';
+    const A4 = 297 * 96 / 25.4; // px
+    sheet.classList.toggle('multi', sheet.offsetHeight > A4 + 1);
+    sheet.style.minHeight = '';
     const scale = Math.min(1, fit.clientWidth / sheet.offsetWidth);
     sheet.style.transform = `scale(${scale})`;
     fit.style.height = sheet.offsetHeight * scale + 'px';
@@ -345,11 +383,13 @@
 
   /* ---------- Akcije ---------- */
   $('#btn-print').addEventListener('click', () => {
+    const blank = !st.clientId && totalOf(st.items) === 0; // prazan list se ne arhivira
+    if (!blank && !archiveCurrent()) return;
     const prev = document.title;
     document.title = fileName(); // predlog imena PDF fajla
     window.print();
     document.title = prev;
-    if (!st.numberManual) Store.markIssued(st.date, st.seq);
+    if (!st.numberManual) Store.markIssued(st.date, st.seq, st.docType);
     renderNotices();
   });
 
@@ -411,13 +451,28 @@
   });
   $('#btn-new').addEventListener('click', () => {
     Object.assign(st, {
-      date: today(), serviceDate: today(), seq: nextSeq(today()), number: '', numberManual: false,
+      date: today(), serviceDate: today(), seq: nextSeq(today()), number: '', numberManual: false, archiveId: null,
       items: [{ name: Store.list('services')[0]?.name || '', unit: Store.list('services')[0]?.unit || '1', qty: 1, price: 0 }],
     });
-    ['f-date', 'f-service-date', 'f-seq'].forEach((id) => { $('#' + id).value = st[{ 'f-date': 'date', 'f-service-date': 'serviceDate', 'f-seq': 'seq' }[id]]; });
-    persist(); renderItems(); render();
+    persist(); syncForm();
   });
+  // Sva polja forme iz stanja (posle nove fakture ili otvaranja iz arhive)
+  const FIELDS = { 'f-date': 'date', 'f-service-date': 'serviceDate', 'f-seq': 'seq', 'f-place': 'place', 'f-due': 'due', 'f-comment': 'comment', 'f-tax': 'tax', 'f-sf': 'sf', 'f-inv-lang': 'invLang', 'f-doc-type': 'docType', 'f-currency': 'currency', 'f-rate': 'rate' };
+  function syncForm() {
+    for (const [id, k] of Object.entries(FIELDS)) $('#' + id).value = st[k] ?? '';
+    $('#f-ips').checked = !!st.ips;
+    renderPickers(); renderItems(); render(); renderNotices();
+  }
   bind('f-date', 'date'); bind('f-service-date', 'serviceDate'); bind('f-seq', 'seq', true);
+  bind('f-rate', 'rate');
+  $('#f-doc-type').value = st.docType;
+  $('#f-doc-type').addEventListener('change', (e) => {
+    st.docType = e.target.value;
+    if (!st.numberManual) { st.seq = nextSeq(st.date); $('#f-seq').value = st.seq; }
+    persist(); render();
+  });
+  $('#f-currency').value = st.currency;
+  $('#f-currency').addEventListener('change', (e) => { st.currency = e.target.value; persist(); renderItems(); render(); });
   bind('f-place', 'place'); bind('f-due', 'due', true); bind('f-comment', 'comment'); bind('f-tax', 'tax'); bind('f-sf', 'sf');
   $('#f-ips').checked = !!st.ips;
   $('#f-ips').addEventListener('change', (e) => { st.ips = e.target.checked; persist(); render(); });
@@ -432,11 +487,232 @@
     persist(); render();
   });
 
+  /* ---------- Arhiva izdatih dokumenata ---------- */
+  const FLAT_LIMIT = 6e6, VAT_LIMIT = 8e6; // paušal (kalendarska godina), PDV (bilo kojih 12 meseci)
+  const arc = $('#archive');
+  const counts = (r) => r.type !== 'proforma'; // u promet ulaze fakture i avansni računi
+  const rsdOf = (r) => (r.currency && r.currency !== 'RSD' ? (r.rsd ?? null) : r.total);
+  const moneyCur = (n, cur) => I18N.money(I18N.lang, n) + ' ' + (cur || 'RSD');
+
+  // Čuva trenutni dokument u arhivi (pri štampi). Isti broj iste vrste = isti dokument.
+  function archiveCurrent() {
+    const no = invoiceNo(), type = st.docType || 'invoice';
+    let rec = st.archiveId && Store.getInvoice(st.archiveId);
+    if (rec && (rec.no !== no || rec.type !== type)) rec = null; // promenjen broj → novi dokument
+    if (!rec) {
+      const same = Store.findInvoice(type, no);
+      if (same) {
+        if (!confirm(t('arc.replace', { doc: docName(type), no }))) return false;
+        rec = same;
+      }
+    }
+    const total = round2(totalOf(st.items)), rate = num(st.rate);
+    const { archiveId, ...draft } = st;
+    const saved = Store.saveInvoice({
+      id: rec?.id, type, no, date: st.date,
+      due: type === 'advance' ? '' : addDays(st.date, Math.max(0, Math.round(num(st.due)))),
+      client: Store.get('clients', st.clientId)?.name || '',
+      currency: st.currency || 'RSD', total,
+      rsd: isFx() ? (rate > 0 ? round2(total * rate) : rec?.rsd ?? null) : total,
+      paid: rec ? rec.paid : type === 'advance', paidDate: rec ? rec.paidDate : (type === 'advance' ? st.serviceDate : ''),
+      issuedAt: new Date().toISOString(),
+      draft: structuredClone(draft),
+    });
+    st.archiveId = saved.id;
+    persist();
+    return true;
+  }
+
+  function filtered() {
+    const q = $('#arc-search').value.trim().toLowerCase(), y = $('#arc-year').value, ty = $('#arc-type').value;
+    return Store.invoices()
+      .filter((r) => (!y || r.date.startsWith(y)) && (!ty || r.type === ty) && (!q || (r.no + ' ' + r.client).toLowerCase().includes(q)))
+      .sort((a, b) => b.date.localeCompare(a.date) || b.no.localeCompare(a.no, undefined, { numeric: true }));
+  }
+
+  function renderLimits() {
+    const now = today(), year = now.slice(0, 4), from = addDays(now, -365); // poslednjih 12 meseci, uključujući danas
+    const docs = Store.invoices().filter(counts);
+    const sum = (pred) => docs.filter(pred).reduce((s, r) => s + (rsdOf(r) || 0), 0);
+    const flat = sum((r) => r.date.startsWith(year)), vat = sum((r) => r.date > from && r.date <= now);
+    const missing = docs.filter((r) => rsdOf(r) == null && (r.date > from || r.date.startsWith(year))).length;
+    const bar = (label, hint, value, limit) => {
+      const pct = value / limit * 100;
+      return `<div class="limit ${pct >= 100 ? 'over' : pct >= 80 ? 'warn' : ''}">
+        <div class="limit-top"><b>${label}</b><span class="mono">${moneyCur(value)}</span></div>
+        <div class="limit-bar" data-pct="${Math.min(100, pct).toFixed(1)}"><i></i></div>
+        <div class="limit-sub"><span>${hint}</span><span>${pct >= 100 ? t('lim.over', { amount: moneyCur(value - limit) }) : t('lim.left', { amount: moneyCur(limit - value) })}</span></div>
+      </div>`;
+    };
+    const lim = (n) => moneyCur(n);
+    $('#limits').innerHTML =
+      bar(t('lim.flat', { year }), t('lim.flatHint', { limit: lim(FLAT_LIMIT) }), flat, FLAT_LIMIT) +
+      bar(t('lim.vat'), t('lim.vatHint', { limit: lim(VAT_LIMIT) }), vat, VAT_LIMIT) +
+      (missing ? `<p class="hint">${t('lim.missing', { n: missing })}</p>` : '') +
+      `<p class="muted limit-note">${t('lim.note')}</p>`;
+    // širina trake preko CSSOM (CSP ne dozvoljava style atribute u HTML-u)
+    document.querySelectorAll('.limit-bar').forEach((b) => { b.firstElementChild.style.width = b.dataset.pct + '%'; });
+  }
+
+  function renderArchive() {
+    renderLimits();
+    const now = today(), list = filtered(), L = I18N.lang;
+    const fd = (iso) => I18N.date(L, iso);
+    $('#arc-list').innerHTML = list.length ? list.map((r) => {
+      const fx = r.currency && r.currency !== 'RSD';
+      const late = !r.paid && r.type === 'invoice' && r.due && r.due < now;
+      const days = late ? Math.round((new Date(now) - new Date(r.due)) / 864e5) : 0;
+      const status = r.paid ? (r.paidDate ? t('arc.paidOn', { date: fd(r.paidDate) }) : '')
+        : r.due ? (late ? t('arc.overdue', { days }) : t('arc.due', { date: fd(r.due) })) : '';
+      return `<div class="arc-row ${late ? 'late' : ''} ${r.id === st.archiveId ? 'current' : ''}" data-id="${r.id}">
+        <div class="arc-no"><strong class="mono">${esc(r.no)}</strong><small class="badge ${r.type}">${docName(r.type)}</small></div>
+        <div class="arc-client"><span>${esc(r.client || '—')}</span><small>${fd(r.date)}</small></div>
+        <div class="arc-amount"><span class="mono">${moneyCur(r.total, r.currency)}</span>
+          ${fx ? `<input class="mono" data-rsd inputmode="decimal" placeholder="${t('arc.rsd')}" title="${t('arc.rsd')}" value="${r.rsd != null ? esc(I18N.money('sr', r.rsd).replace(/\u00a0/g, '')) : ''}">` : ''}</div>
+        <div class="arc-status">
+          ${r.type === 'proforma' ? '' : `<label class="check"><input type="checkbox" data-paid ${r.paid ? 'checked' : ''}> ${t('arc.paid')}</label>`}
+          <small class="${late ? 'late-text' : ''}">${status}</small>
+        </div>
+        <div class="arc-actions">
+          <button type="button" class="link" data-open>${t('arc.open')}</button>
+          <button type="button" class="link" data-dup>${t(r.type === 'proforma' ? 'arc.toInvoice' : 'arc.duplicate')}</button>
+          <button type="button" class="icon-btn" data-del title="${t('arc.delete')}" aria-label="${t('arc.delete')}">🗑</button>
+        </div>
+      </div>`;
+    }).join('') : `<p class="mgr-empty">${Store.invoices().length ? t('arc.noResults') : t('arc.empty')}</p>`;
+
+    const inSum = list.filter(counts);
+    const total = inSum.reduce((s, r) => s + (rsdOf(r) || 0), 0);
+    const unpaid = list.filter((r) => r.type === 'invoice' && !r.paid).reduce((s, r) => s + (rsdOf(r) || 0), 0);
+    $('#arc-sum').textContent = list.length ? t('arc.sum', { n: list.length, total: moneyCur(total) }) + (unpaid ? ' · ' + t('arc.unpaid', { amount: moneyCur(unpaid) }) : '') : '';
+    $('#kpo-year').textContent = t('kpo.forYear', { year: kpoYear() });
+  }
+
+  function openArchive() {
+    const years = [...new Set(Store.invoices().map((r) => r.date.slice(0, 4)).concat(today().slice(0, 4)))].sort().reverse();
+    const sel = $('#arc-year'), prev = sel.value;
+    sel.innerHTML = `<option value="">${t('arc.allYears')}</option>` + years.map((y) => `<option>${y}</option>`).join('');
+    sel.value = years.includes(prev) ? prev : today().slice(0, 4);
+    renderArchive();
+    if (!arc.open) arc.showModal();
+  }
+
+  // Otvaranje ili dupliranje dokumenta iz arhive menja trenutni nacrt
+  function loadRecord(r, dup) {
+    if (!st.archiveId && totalOf(st.items) > 0 && !confirm(t('arc.replaceDraft'))) return;
+    const next = Object.assign(defaults(), structuredClone(r.draft || {}));
+    if (dup) {
+      const type = r.type === 'proforma' ? 'invoice' : r.type;
+      Object.assign(next, { docType: type, date: today(), serviceDate: today(), number: '', numberManual: false, archiveId: null, rate: '' }); // kurs je za novi datum
+      next.seq = (Store.lastSeq(today(), type) || 0) + 1;
+    } else next.archiveId = r.id;
+    st = next;
+    persist(); syncForm(); arc.close();
+  }
+
+  $('#btn-archive').addEventListener('click', openArchive);
+  $('#arc-close').addEventListener('click', () => arc.close());
+  arc.addEventListener('click', (e) => { if (e.target === arc) arc.close(); });
+  ['arc-search', 'arc-year', 'arc-type'].forEach((id) => $('#' + id).addEventListener('input', renderArchive));
+  $('#arc-list').addEventListener('click', (e) => {
+    const row = e.target.closest('.arc-row'); if (!row) return;
+    const r = Store.getInvoice(row.dataset.id);
+    if (e.target.closest('[data-open]')) loadRecord(r, false);
+    if (e.target.closest('[data-dup]')) loadRecord(r, true);
+    if (e.target.closest('[data-del]')) {
+      if (!confirm(t('arc.confirmDelete', { doc: docName(r.type), no: r.no }))) return;
+      Store.removeInvoice(r.id);
+      if (st.archiveId === r.id) { st.archiveId = null; persist(); }
+      renderArchive();
+    }
+  });
+  $('#arc-list').addEventListener('change', (e) => {
+    const row = e.target.closest('.arc-row'); if (!row) return;
+    if (e.target.matches('[data-paid]')) Store.updateInvoice(row.dataset.id, { paid: e.target.checked, paidDate: e.target.checked ? today() : '' });
+    if (e.target.matches('[data-rsd]')) { const v = e.target.value.trim(); Store.updateInvoice(row.dataset.id, { rsd: v ? round2(num(v.includes(',') ? v.replace(/[.\s]/g, '') : v)) : null }); }
+    renderArchive();
+  });
+
+  /* ---------- KPO knjiga (obrazac je uvek na srpskom) ---------- */
+  const kpoYear = () => $('#arc-year').value || today().slice(0, 4);
+  function kpoRows(year) {
+    return Store.invoices().filter((r) => counts(r) && r.date.startsWith(year))
+      .sort((a, b) => a.date.localeCompare(b.date) || a.no.localeCompare(b.no, undefined, { numeric: true }))
+      .map((r, i) => ({
+        rb: i + 1, date: I18N.date('sr', r.date),
+        desc: I18N.tr('sr', 'kpo.desc', { doc: docName(r.type, 'sr'), no: r.no, client: r.client || '—' }) + (r.currency && r.currency !== 'RSD' ? ` (${I18N.money('sr', r.total)} ${r.currency})` : ''),
+        amount: rsdOf(r),
+      }));
+  }
+  function kpoCheck(rows, year) {
+    if (!rows.length) { alert(t('kpo.empty', { year })); return false; }
+    const missing = rows.filter((r) => r.amount == null).length;
+    if (missing) alert(t('kpo.missing', { n: missing }));
+    return true;
+  }
+  const kpoProvider = () => Store.get('providers', st.providerId) || Store.list('providers')[0] || {};
+
+  $('#btn-kpo-csv').addEventListener('click', () => {
+    const year = kpoYear(), rows = kpoRows(year);
+    if (!kpoCheck(rows, year)) return;
+    const S = (k) => I18N.tr('sr', k), pr = kpoProvider();
+    const cell = (v) => (/[;"\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v));
+    const amt = (n) => (n == null ? '' : n.toFixed(2).replace('.', ','));
+    const sum = rows.reduce((s, r) => s + (r.amount || 0), 0);
+    const lines = [
+      [S('kpo.form'), S('kpo.head')],
+      [S('kpo.taxpayer'), (pr.name || '').replace(/\n/g, ' ')], [S('kpo.pib'), pr.pib || ''], [S('kpo.year'), year], [],
+      ['1', '2', '3', '4', '5'],
+      [S('kpo.c1'), S('kpo.c2'), S('kpo.c3'), S('kpo.c4'), S('kpo.c5')],
+      ...rows.map((r) => [r.rb, `${r.date} ${r.desc}`, '', amt(r.amount), amt(r.amount)]),
+      ['', S('kpo.total'), '', amt(sum), amt(sum)],
+    ];
+    const csv = '\ufeff' + lines.map((l) => l.map(cell).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `kpo-${year}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  $('#btn-kpo-print').addEventListener('click', () => {
+    const year = kpoYear(), rows = kpoRows(year);
+    if (!kpoCheck(rows, year)) return;
+    const S = (k) => I18N.tr('sr', k), pr = kpoProvider();
+    const m = (n) => (n == null ? '—' : I18N.money('sr', n));
+    const sum = rows.reduce((s, r) => s + (r.amount || 0), 0);
+    $('#kpo').innerHTML = `
+      <header class="kpo-head">
+        <div><small>${S('kpo.form')}</small><h1>${S('kpo.head')}</h1></div>
+        <dl>
+          <div><dt>${S('kpo.taxpayer')}</dt><dd>${nl2br(pr.name || '')}</dd></div>
+          ${pr.pib ? `<div><dt>${S('kpo.pib')}</dt><dd class="mono">${esc(pr.pib)}</dd></div>` : ''}
+          ${pr.address ? `<div><dt>${S('kpo.address')}</dt><dd>${esc(pr.address)}</dd></div>` : ''}
+          <div><dt>${S('kpo.year')}</dt><dd class="mono">${year}</dd></div>
+        </dl>
+      </header>
+      <table>
+        <thead>
+          <tr><th>${S('kpo.c1')}</th><th>${S('kpo.c2')}</th><th>${S('kpo.c3')}</th><th>${S('kpo.c4')}</th><th>${S('kpo.c5')}</th></tr>
+          <tr class="kpo-nums"><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+        </thead>
+        <tbody>${rows.map((r) => `<tr><td>${r.rb}</td><td>${r.date} ${esc(r.desc)}</td><td></td><td class="mono">${m(r.amount)}</td><td class="mono">${m(r.amount)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td></td><td>${S('kpo.total')}</td><td></td><td class="mono">${m(sum)}</td><td class="mono">${m(sum)}</td></tr></tfoot>
+      </table>`;
+    const prev = document.title;
+    document.title = `kpo-${year}`;
+    document.body.classList.add('print-kpo');
+    window.print();
+    document.body.classList.remove('print-kpo');
+    document.title = prev;
+  });
+
   // Jezik aplikacije
   function applyLang() {
     I18N.apply();
     document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === I18N.lang)));
     renderPickers(); renderItems(); render(); renderNotices();
+    if (arc.open) openArchive();
     if (dlg.open) { $('#mgr-title').textContent = t(COLS[mgrCol].title); renderList(); $('#mgr-form').hidden = true; }
   }
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { I18N.setLang(b.dataset.lang); applyLang(); }));
