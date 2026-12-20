@@ -17,6 +17,7 @@ A simple invoice generator for sole proprietors (*preduzetnici*) in Serbia. Pick
 - **Foreign currency invoices** (EUR, USD, GBP, CHF) with IBAN, SWIFT and bank details on the invoice. An optional NBS middle rate gives the RSD amount for the archive and the KPO book. The IPS QR code is only shown for RSD.
 - **Archive** of issued documents: every printed document is saved, with search and filters by year and type. Mark invoices as paid (overdue ones are highlighted), reopen them, duplicate them for next month or turn a proforma into an invoice.
 - **Turnover limits**: progress toward the flat-rate tax limit (6,000,000 RSD per calendar year) and the VAT limit (8,000,000 RSD in any 12 months), from invoices and advance invoices in the archive.
+- **Client share**: each client's share of turnover in the last 12 months, highlighted at 70% (one of the nine criteria of the *test samostalnosti*, the independence test).
 - **KPO book** (*knjiga o ostvarenom prometu paušalno oporezovanih obveznika*) for a year, as CSV (opens in Excel) or printed.
 - **Print to PDF** through the browser. Text stays real, selectable text and Serbian characters (č, ć, š, đ, ž) work. The file name is suggested automatically (`agency_20261127_1.pdf`).
 - **Two languages**: Serbian and English, for both the app and the invoice. Default texts (VAT note, comment) follow the invoice language unless you edited them.
@@ -80,7 +81,7 @@ Manual deploy: `SSH_TARGET=deploy@example.com SSH_KEY=~/.ssh/key sh deploy/deplo
 - The payee name in the IPS QR code is limited to 70 characters. Set it per account (Račun → ✎).
 - The default VAT note is for sole proprietors outside the VAT system. Change it if that does not apply to you.
 - Limits and the KPO book are calculated from the archive by document date, and are only as complete as the archive. They are a guide, not a replacement for your accountant.
-- Reopening an archived document uses the current templates (client, account). If you changed a client's details since, the reprint shows the new details.
+- Each archived document keeps a copy of the provider, account and client details from the day it was issued, so a reprint matches the original even if you later edit or delete a template. The logo is not copied; it comes from the current agency template. Duplicating a document uses the current templates.
 
 ## License
 

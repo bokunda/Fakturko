@@ -84,8 +84,25 @@
   }
   let st = Object.assign(defaults(), Store.getDraft() || {});
   if (!I18N.LANGS.includes(st.invLang)) st.invLang = 'sr'; // stari nacrti su bili na srpskom
-  if (!Store.get('clients', st.clientId)) st.clientId = Store.list('clients')[0]?.id || null;
+  if (!pick('clients')) st.clientId = Store.list('clients')[0]?.id || null;
   const persist = () => Store.setDraft(st);
+
+  // Izabrana stavka šablona. Dokument otvoren iz arhive nosi kopiju podataka strana (st.parties)
+  // iz trenutka izdavanja, pa ponovna štampa izgleda isto i kad se šablon kasnije promeni ili obriše.
+  // Logo se ne kopira (veličina); uzima se iz trenutnog šablona agencije.
+  function pick(col) {
+    const id = st[PICK_KEY[col]], snap = st.parties?.[col], live = Store.get(col, id);
+    if (snap && snap.id === id) return col === 'agencies' ? { ...snap, logo: live?.logo || '' } : snap;
+    return live;
+  }
+  function snapshotParties() {
+    const out = {};
+    for (const col of Object.keys(PICK_KEY)) {
+      const x = pick(col);
+      if (x) { const { logo, ...rest } = x; out[col] = structuredClone(rest); }
+    }
+    return out;
+  }
 
   // Broj = datum + redni broj u danu (npr. 20261127/1). Ručna izmena ima prednost.
   // Predračuni i avansni računi imaju prefiks i posebno brojanje (P-20261127/1, A-20261127/1).
@@ -98,7 +115,7 @@
   const round2 = (n) => Math.round(n * 100) / 100;
   const docName = (type, l = I18N.lang) => I18N.tr(l, 'doc.' + (type || 'invoice'));
   const fileName = () => {
-    const ag = Store.get('agencies', st.agencyId);
+    const ag = pick('agencies');
     const slug = (ag?.name || 'faktura').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
     return `${slug}_${invoiceNo().replace('/', '_')}`;
   };
@@ -112,7 +129,7 @@
 
   function renderPickers() {
     document.querySelectorAll('.picker').forEach((b) => {
-      const col = b.dataset.col, item = Store.get(col, st[PICK_KEY[col]]);
+      const col = b.dataset.col, item = pick(col);
       b.querySelector('.picker-value').innerHTML = item
         ? `<strong>${esc(COLS[col].main(item))}</strong>${COLS[col].sub(item) ? `<small>${esc(COLS[col].sub(item))}</small>` : ''}`
         : `<em>${t('pick.empty')}</em>`;
@@ -155,10 +172,10 @@
 
   /* ---------- Pregled fakture ---------- */
   function render() {
-    const ag = Store.get('agencies', st.agencyId) || {};
-    const pr = Store.get('providers', st.providerId) || {};
-    const ac = Store.get('accounts', st.accountId) || {};
-    const cl = Store.get('clients', st.clientId);
+    const ag = pick('agencies') || {};
+    const pr = pick('providers') || {};
+    const ac = pick('accounts') || {};
+    const cl = pick('clients');
     const total = totalOf(st.items);
     const due = Math.max(0, Math.round(num(st.due)));
     const type = st.docType || 'invoice', cur = st.currency || 'RSD', fx = isFx();
@@ -376,6 +393,7 @@
     const f = e.currentTarget, item = { id: f.dataset.id || undefined };
     new FormData(f).forEach((v, k) => { item[k] = String(v).trim(); });
     const saved = Store.upsert(mgrCol, item);
+    if (st.parties?.[mgrCol]?.id === saved.id) delete st.parties[mgrCol]; // izmena šablona važi i za otvoreni dokument
     choose(saved.id);
   });
 
@@ -451,7 +469,7 @@
   });
   $('#btn-new').addEventListener('click', () => {
     Object.assign(st, {
-      date: today(), serviceDate: today(), seq: nextSeq(today()), number: '', numberManual: false, archiveId: null,
+      date: today(), serviceDate: today(), seq: nextSeq(today()), number: '', numberManual: false, archiveId: null, parties: null,
       items: [{ name: Store.list('services')[0]?.name || '', unit: Store.list('services')[0]?.unit || '1', qty: 1, price: 0 }],
     });
     persist(); syncForm();
@@ -507,16 +525,17 @@
       }
     }
     const total = round2(totalOf(st.items)), rate = num(st.rate);
-    const { archiveId, ...draft } = st;
+    const { archiveId, parties, ...draft } = st;
+    const snap = snapshotParties();
     const saved = Store.saveInvoice({
       id: rec?.id, type, no, date: st.date,
       due: type === 'advance' ? '' : addDays(st.date, Math.max(0, Math.round(num(st.due)))),
-      client: Store.get('clients', st.clientId)?.name || '',
+      client: snap.clients?.name || '',
       currency: st.currency || 'RSD', total,
       rsd: isFx() ? (rate > 0 ? round2(total * rate) : rec?.rsd ?? null) : total,
       paid: rec ? rec.paid : type === 'advance', paidDate: rec ? rec.paidDate : (type === 'advance' ? st.serviceDate : ''),
       issuedAt: new Date().toISOString(),
-      draft: structuredClone(draft),
+      draft: structuredClone(draft), parties: snap,
     });
     st.archiveId = saved.id;
     persist();
@@ -549,9 +568,36 @@
       bar(t('lim.flat', { year }), t('lim.flatHint', { limit: lim(FLAT_LIMIT) }), flat, FLAT_LIMIT) +
       bar(t('lim.vat'), t('lim.vatHint', { limit: lim(VAT_LIMIT) }), vat, VAT_LIMIT) +
       (missing ? `<p class="hint">${t('lim.missing', { n: missing })}</p>` : '') +
+      sharesHtml(docs.filter((r) => r.date > from && r.date <= now), vat) +
       `<p class="muted limit-note">${t('lim.note')}</p>`;
     // širina trake preko CSSOM (CSP ne dozvoljava style atribute u HTML-u)
     document.querySelectorAll('.limit-bar').forEach((b) => { b.firstElementChild.style.width = b.dataset.pct + '%'; });
+  }
+
+  // Udeo klijenata u prometu za poslednjih 12 meseci (kriterijum 70% iz testa samostalnosti)
+  const SHARE_LIMIT = 70;
+  function sharesHtml(docs, total) {
+    if (!(total > 0)) return '';
+    const by = new Map();
+    for (const r of docs) {
+      const k = (r.client || '—').trim(), key = k.toLowerCase();
+      const cur = by.get(key) || { name: k, sum: 0 };
+      cur.sum += rsdOf(r) || 0;
+      by.set(key, cur);
+    }
+    const list = [...by.values()].sort((a, b) => b.sum - a.sum).slice(0, 5);
+    return `<div class="shares">
+      <div class="limit-top"><b>${t('share.title')}</b></div>
+      ${list.map((c) => {
+        const pct = c.sum / total * 100;
+        return `<div class="share ${pct >= SHARE_LIMIT ? 'over' : pct >= SHARE_LIMIT - 10 ? 'warn' : ''}">
+          <span class="share-name">${esc(c.name)}</span>
+          <div class="limit-bar" data-pct="${pct.toFixed(1)}"><i></i></div>
+          <span class="mono share-pct">${pct.toFixed(0)}%</span>
+        </div>`;
+      }).join('')}
+      <p class="muted share-note">${t('share.note', { limit: SHARE_LIMIT })} <a href="clanci/test-samostalnosti-preduzetnik.html" target="_blank" rel="noopener">${t('share.more')}</a></p>
+    </div>`;
   }
 
   function renderArchive() {
@@ -603,9 +649,9 @@
     const next = Object.assign(defaults(), structuredClone(r.draft || {}));
     if (dup) {
       const type = r.type === 'proforma' ? 'invoice' : r.type;
-      Object.assign(next, { docType: type, date: today(), serviceDate: today(), number: '', numberManual: false, archiveId: null, rate: '' }); // kurs je za novi datum
+      Object.assign(next, { docType: type, date: today(), serviceDate: today(), number: '', numberManual: false, archiveId: null, rate: '', parties: null }); // kurs je za novi datum, podaci strana iz šablona
       next.seq = (Store.lastSeq(today(), type) || 0) + 1;
-    } else next.archiveId = r.id;
+    } else Object.assign(next, { archiveId: r.id, parties: structuredClone(r.parties || null) });
     st = next;
     persist(); syncForm(); arc.close();
   }
@@ -650,7 +696,7 @@
     if (missing) alert(t('kpo.missing', { n: missing }));
     return true;
   }
-  const kpoProvider = () => Store.get('providers', st.providerId) || Store.list('providers')[0] || {};
+  const kpoProvider = () => pick('providers') || Store.list('providers')[0] || {};
 
   $('#btn-kpo-csv').addEventListener('click', () => {
     const year = kpoYear(), rows = kpoRows(year);

@@ -357,3 +357,15 @@ dialog.wide { width: min(980px, calc(100vw - 32px)); }
   .kpo tfoot td { font-weight: 600; }
   .kpo tr { break-inside: avoid; }
 }
+
+/* Udeo klijenata (test samostalnosti) */
+.shares { grid-column: 1 / -1; display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.share { display: grid; grid-template-columns: minmax(0, 220px) 1fr 44px; gap: 10px; align-items: center; font-size: 13px; }
+.share-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-pct { text-align: right; }
+.share.warn .limit-bar i { background: #d29922; }
+.share.over .limit-bar i { background: var(--danger); }
+.share.over .share-pct { color: var(--danger); font-weight: 600; }
+.share-note { margin: 2px 0 0; font-size: 12px; }
+.share-note a { color: var(--accent); }
+@media (max-width: 760px) { .share { grid-template-columns: minmax(0, 1fr) 70px 40px; } }
