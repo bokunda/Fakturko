@@ -97,7 +97,7 @@ An array of invoices makes one PDF with one invoice per page (max 50).
 Needs Node.js 18+ and, for PDF, Chrome, Edge or Chromium (set `CHROME_PATH` if it is not found). No npm dependencies.
 
 ```sh
-npx github:bokunda/Fakturko example > invoice.json     # example to edit
+npx github:bokunda/Fakturko example -o invoice.json    # example to edit
 npx github:bokunda/Fakturko invoice.json                # -> faktura_20261220_1.pdf
 npx github:bokunda/Fakturko invoice.json -o out.pdf
 npx github:bokunda/Fakturko invoice.json --html         # HTML instead of PDF, no browser needed

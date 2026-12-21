@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://fakturko.bitcrafta.com/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://fakturko.bitcrafta.com/clanci/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://fakturko.bitcrafta.com/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://fakturko.bitcrafta.com/clanci/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://fakturko.bitcrafta.com/clanci/kako-napraviti-fakturu-preduzetnik.html</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://fakturko.bitcrafta.com/clanci/ips-qr-kod-na-fakturi.html</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://fakturko.bitcrafta.com/clanci/faktura-za-inostranog-klijenta.html</loc><lastmod>2026-12-20</lastmod></url>
@@ -9,4 +9,5 @@
   <url><loc>https://fakturko.bitcrafta.com/clanci/sef-e-fakture-preduzetnik.html</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://fakturko.bitcrafta.com/clanci/kpo-knjiga-i-limiti-pausal-pdv.html</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://fakturko.bitcrafta.com/clanci/test-samostalnosti-preduzetnik.html</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://fakturko.bitcrafta.com/clanci/automatizacija-faktura-csv-cli.html</loc><lastmod>2026-12-21</lastmod></url>
 </urlset>

@@ -132,7 +132,9 @@ function inlineLogos(list, baseDir) {
 }
 
 const readStdin = async () => { const chunks = []; for await (const c of process.stdin) chunks.push(c); return Buffer.concat(chunks).toString('utf8'); };
-const readArg = async (f) => (f === '-' ? readStdin() : fsp.readFile(f, 'utf8'));
+// Windows PowerShell 5.1 (> i Set-Content) piše UTF-16 ili UTF-8 sa BOM-om
+const decode = (b) => new TextDecoder(b[0] === 0xff && b[1] === 0xfe ? 'utf-16le' : 'utf-8').decode(b);
+const readArg = async (f) => (f === '-' ? readStdin() : decode(await fsp.readFile(f)));
 const safeName = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '') || 'faktura';
 const defaultName = (list, ext) => (list.length === 1 ? `faktura_${safeName(list[0].number)}` : `fakture_${list.length}`) + ext;
 
@@ -236,7 +238,7 @@ const HELP = `Fakturko ${VERSION}: invoice JSON to PDF or HTML. Nothing leaves y
 Usage:
   fakturko <invoice.json | -> [-o out.pdf] [--html]   make a PDF (or HTML) from JSON (one invoice or an array)
   fakturko link <invoice.json | -> [--base URL]       print a link that opens the invoice in the web app
-  fakturko example                                    print an example invoice JSON
+  fakturko example [-o invoice.json]                  print (or save) an example invoice JSON
   fakturko serve [--port 8080] [--host 127.0.0.1]     run the HTTP API (see README)
 
 PDF needs Chrome, Edge or Chromium (set CHROME_PATH if it is not found).
@@ -251,7 +253,10 @@ async function main(argv) {
   if (flag('-v') || flag('--version')) return console.log(VERSION);
   const cmd = argv[0];
 
-  if (cmd === 'example') return process.stdout.write(JSON.stringify(EXAMPLE, null, 2) + '\n');
+  if (cmd === 'example') {
+    const to = opt('-o', opt('--out', '-')), json = JSON.stringify(EXAMPLE, null, 2) + '\n';
+    return to === '-' ? process.stdout.write(json) : fsp.writeFile(to, json);
+  }
   if (cmd === 'serve') {
     const port = +opt('--port', process.env.PORT || 8080), host = opt('--host', process.env.HOST || '127.0.0.1');
     return serve({ port, host });

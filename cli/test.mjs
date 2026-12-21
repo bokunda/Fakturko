@@ -1,6 +1,8 @@
 /* Brzi testovi bez zavisnosti: node cli/test.mjs (ili npm test). PDF se ne testira (traži Chrome). */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,5 +42,15 @@ const url = run(['link', '-', '--base', 'https://example.test/'], JSON.stringify
 assert.match(url, /^https:\/\/example\.test\/#invoice=[A-Za-z0-9_-]+$/);
 const decoded = JSON.parse(Buffer.from(url.split('=')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
 assert.deepEqual(decoded, example);
+
+// Fajl iz Windows PowerShell-a: UTF-16 ili UTF-8 sa BOM-om
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fk-test-')), bomFile = path.join(tmp, 'i.json');
+for (const enc of ['utf16le', 'utf8']) {
+  fs.writeFileSync(bomFile, '\ufeff' + JSON.stringify(example), enc);
+  assert.match(run([bomFile, '--html', '-o', '-']), /Petar Petrović/);
+}
+run(['example', '-o', bomFile]);
+assert.deepEqual(JSON.parse(fs.readFileSync(bomFile, 'utf8')), example);
+fs.rmSync(tmp, { recursive: true });
 
 console.log('ok');

@@ -383,6 +383,132 @@ body='''
 related=['faktura-za-inostranog-klijenta', 'kpo-knjiga-i-limiti-pausal-pdv'],
 ))
 
+A.append(dict(
+slug='automatizacija-faktura-csv-cli',
+date='2026-12-21',
+title='Automatizacija faktura: više faktura odjednom iz CSV-a i komandne linije',
+desc='Kako da iz jedne Excel tabele napraviš sve mesečne fakture odjednom i kako da ih praviš automatski iz komandne linije, sa gotovim primerima.',
+lede='Ako svakog meseca prekucavaš iste fakture za iste klijente, to može da radi tabela ili skripta. Evo dva načina, jedan bez programiranja i jedan za one koji vole terminal.',
+body='''
+<p>Mesečno održavanje, pretplata, zakup, paušalna naknada: klijent je isti, iznos je isti, menja se samo datum. Za dve takve fakture dovoljno je da u Fakturku dupliraš prošlomesečnu. Kad ih je deset, bolje je da ih napraviš sve odjednom.</p>
+
+<h2>CSV ili komandna linija?</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>CSV u pregledaču</th><th>Komandna linija (CLI)</th></tr></thead>
+<tbody>
+<tr><td>Za koga</td><td>za svakoga ko koristi Excel</td><td>za programere i one koji vole terminal</td></tr>
+<tr><td>Instalacija</td><td>nije potrebna</td><td>Node.js 18+ i Chrome, Edge ili Chromium</td></tr>
+<tr><td>Rezultat</td><td>jedan PDF sa svim fakturama</td><td>poseban PDF za svaku fakturu, ili jedan za sve</td></tr>
+<tr><td>Brojevi</td><td>dodeljuju se sami</td><td>zadaješ ih ti ili tvoja skripta</td></tr>
+<tr><td>Arhiva i KPO</td><td>fakture se same upisuju</td><td>ne upisuju se same</td></tr>
+<tr><td>Bez klika</td><td>ne</td><td>da, po rasporedu</td></tr>
+</tbody></table></div>
+<p>U oba slučaja faktura izgleda isto kao ona iz aplikacije, a podaci sa nje ostaju na tvom računaru.</p>
+
+<h2>Način 1: sve fakture iz jedne tabele</h2>
+<ol>
+<li>U <a href="../">Fakturku</a> izaberi <b>pružaoca usluga i račun</b>. Oni idu na sve fakture iz tabele.</li>
+<li>Otvori <b>Arhiva → Više iz CSV-a</b> i klikni na <b>Preuzmi primer CSV-a</b>.</li>
+<li>Otvori primer u Excelu, LibreOffice-u ili Google tabelama i upiši svoje klijente i stavke.</li>
+<li>Sačuvaj ga kao CSV i izaberi ga u istom prozoru. Pre štampe vidiš broj, klijenta i iznos svake fakture, kao i greške.</li>
+<li>Klikni na <b>Štampaj</b> i u prozoru za štampu izaberi „Sačuvaj kao PDF“.</li>
+</ol>
+
+<h3>Kako izgleda tabela</h3>
+<p>Svaki red je jedna stavka. Redovi sa istom vrednošću u koloni <code>invoice</code> čine jednu fakturu, pa podatke o klijentu upisuješ samo u prvi od njih:</p>
+<pre>invoice;date;dueDays;client.name;client.pib;client.address;item.name;item.qty;item.price
+1;2027-01-04;10;PRIMER KLIJENT DOO;100000002;Bulevar oslobođenja 10, Novi Sad;Održavanje sajta;1;60000,00
+1;;;;;;Dodatni sati;4;5000,00
+2;2027-01-04;15;DRUGI KLIJENT DOO;100000003;Cara Dušana 5, Niš;Konsultacije;3;8000,00</pre>
+<p>Ovo su dve fakture: prva sa dve stavke i ukupno 80.000 dinara, druga sa jednom i ukupno 24.000 dinara. Obavezne su samo kolone <code>client.name</code> i <code>item.name</code>. Ako datum ili rok izostaviš, uzimaju se iz forme.</p>
+
+<h3>Na šta da paziš</h3>
+<ul>
+<li><b>Naša slova.</b> U Excelu izaberi format „CSV UTF-8“. Običan CSV ume da pokvari č, ć, š, ž i đ.</li>
+<li><b>Iznosi.</b> Piši <code>120000</code> ili <code>120.000,00</code>. Nemoj <code>120.000</code> bez decimala, jer se to čita kao 120.</li>
+<li><b>Datumi.</b> Format je <code>2027-01-04</code>. Excel ga nekad sam promeni, pa proveri pre čuvanja.</li>
+<li><b>Devizne fakture.</b> Račun je isti za celu tabelu. Zato dinarske i devizne fakture stavi u dva fajla i pre svakog izaberi odgovarajući račun.</li>
+<li><b>Otkazana štampa.</b> Fakture se upisuju u arhivu i ako u prozoru za štampu klikneš na „Otkaži“. U tom slučaju ih obriši iz arhive.</li>
+</ul>
+
+<h2>Način 2: komandna linija</h2>
+<p>Fakturko ima i alat za komandnu liniju. Podatke o fakturi čita iz JSON fajla i od njih pravi PDF, bez otvaranja aplikacije. Prvo napravi primer:</p>
+<pre>npx github:bokunda/Fakturko example -o faktura.json</pre>
+<p>U fajlu <code>faktura.json</code> zameni podatke svojima, pa napravi PDF:</p>
+<pre>npx github:bokunda/Fakturko faktura.json -o faktura.pdf</pre>
+<p>Ako u podacima nešto nedostaje, na primer naziv klijenta, alat ispiše grešku i ne napravi PDF. Sva polja su opisana u <a href="https://github.com/bokunda/Fakturko#invoice-json" rel="noopener">uputstvu na GitHub-u</a>.</p>
+
+<h3>Mesečne fakture jednom komandom</h3>
+<p>Podatke podeli u dva fajla. U <code>osnova.json</code> ide ono što je uvek isto: tvoji podaci i račun.</p>
+<pre>{
+  "place": "Beograd",
+  "dueDays": 10,
+  "provider": {
+    "name": "Petar Petrović PR Primer Studio Beograd",
+    "pib": "100000001",
+    "mb": "60000001",
+    "address": "Knez Mihailova 1, Beograd"
+  },
+  "account": {
+    "number": "160-0000000123456-54",
+    "payee": "Petar Petrović PR Primer Studio, Beograd"
+  }
+}</pre>
+<p>U <code>klijenti.json</code> ide spisak klijenata i onoga što im naplaćuješ:</p>
+<pre>[
+  {
+    "client": { "name": "PRIMER KLIJENT DOO", "pib": "100000002", "address": "Bulevar oslobođenja 10, Novi Sad" },
+    "items": [{ "name": "Održavanje sajta", "qty": 1, "price": 60000 }]
+  },
+  {
+    "client": { "name": "DRUGI KLIJENT DOO", "pib": "100000003", "address": "Cara Dušana 5, Niš" },
+    "items": [{ "name": "Konsultacije", "unit": "sat", "qty": 3, "price": 8000 }]
+  }
+]</pre>
+<p>Skripta <code>mesecne.mjs</code> ih spaja, upisuje današnji datum i redni broj i pravi poseban PDF za svakog klijenta:</p>
+<pre>import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+
+const citaj = (f) =&gt; JSON.parse(fs.readFileSync(f, 'utf8'));
+const osnova = citaj('osnova.json');
+const klijenti = citaj('klijenti.json');
+
+const d = new Date();
+const datum = [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+  .map((n) =&gt; String(n).padStart(2, '0')).join('-');
+fs.mkdirSync(datum, { recursive: true });
+
+klijenti.forEach((klijent, i) =&gt; {
+  const faktura = { ...osnova, ...klijent, date: datum, seq: i + 1 };
+  const ime = `${datum}/faktura-${i + 1}`;
+  fs.writeFileSync(`${ime}.json`, JSON.stringify(faktura, null, 2));
+  const r = spawnSync(`npx --yes github:bokunda/Fakturko ${ime}.json -o ${ime}.pdf`,
+    { shell: true, stdio: 'inherit' });
+  if (r.status !== 0) process.exitCode = 1;
+});</pre>
+<p>Pokreni je iz foldera u kom su sva tri fajla:</p>
+<pre>node mesecne.mjs</pre>
+<p>Dobijaš folder sa današnjim datumom i u njemu fakture <code>faktura-1.pdf</code>, <code>faktura-2.pdf</code> i tako redom.</p>
+<p class="note">Skripta broji od 1. Ako si tog dana već izdao neku fakturu, promeni početni broj da se brojevi ne ponove. O numerisanju piše u članku <a href="kako-napraviti-fakturu-preduzetnik.html">Kako napraviti fakturu kao preduzetnik</a>.</p>
+
+<h3>Pokretanje po rasporedu</h3>
+<p>Na Linux-u i macOS-u dodaj red u <code>crontab -e</code>. Ovaj pokreće skriptu svakog prvog u mesecu u 8 ujutru:</p>
+<pre>0 8 1 * * cd /home/petar/fakture &amp;&amp; node mesecne.mjs</pre>
+<p>Ako cron ne nalazi <code>node</code> ili <code>npx</code>, dodaj njihov folder u <code>PATH</code> na vrhu crontab-a. Na Windows-u isto radi Task Scheduler: napravi mesečni zadatak koji pokreće <code>node</code> sa argumentom <code>mesecne.mjs</code>, a kao početni folder upiši onaj u kom su fajlovi.</p>
+<p>Neka skripta samo pripremi fakture, a ti ih pregledaj pre slanja. Pogrešan iznos je lakše ispraviti dok faktura još nije kod klijenta.</p>
+
+<h2>Ne zaboravi KPO knjigu i limite</h2>
+<p>Fakture iz CSV-a se same upisuju u arhivu, pa ulaze u <a href="kpo-knjiga-i-limiti-pausal-pdv.html">KPO knjigu i limite od 6 i 8 miliona</a>. Fakture iz komandne linije nastaju van pregledača i arhiva ne zna za njih. Imaš dva rešenja:</p>
+<ul>
+<li>Vodi ih u svojoj evidenciji, na primer u istoj tabeli iz koje ih praviš.</li>
+<li>Napravi link koji otvara popunjenu fakturu u aplikaciji. Kad je odatle odštampaš, upisuje se u arhivu:</li>
+</ul>
+<pre>npx github:bokunda/Fakturko link faktura.json</pre>
+<p>Link sadrži sve podatke sa fakture, pa ga deli samo sa onima kojima bi poslao i samu fakturu.</p>
+''',
+related=['kako-napraviti-fakturu-preduzetnik', 'kpo-knjiga-i-limiti-pausal-pdv'],
+))
+
 BY = {a['slug']: a for a in A}
 
 def page(title, desc, url, body_html, jsonld, og_type='article'):
@@ -452,10 +578,10 @@ for a in A:
 items = ''.join(f'<li><a href="{a["slug"]}.html">{html.escape(a["title"])}</a><p>{html.escape(a["desc"])}</p></li>' for a in sorted(A, key=lambda a: a.get('date', DATE), reverse=True))
 body = f'''    <nav class="crumbs"><a href="../">Fakturko</a> / Članci</nav>
     <h1>Članci o fakturisanju za preduzetnike</h1>
-    <p class="lede">Kratki vodiči o fakturama, IPS QR kodu, šiframa plaćanja, KPO knjizi, limitima, testu samostalnosti i SEF-u, za preduzetnike u Srbiji.</p>
+    <p class="lede">Kratki vodiči o fakturama, IPS QR kodu, šiframa plaćanja, KPO knjizi, limitima, testu samostalnosti, SEF-u i automatizaciji, za preduzetnike u Srbiji.</p>
     <ul class="list">{items}</ul>'''
 ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Članci o fakturisanju za preduzetnike", "url": SITE + "clanci/", "inLanguage": "sr"}
-open('clanci/index.html', 'w', encoding='utf8', newline='\n').write(page('Članci o fakturisanju za preduzetnike', 'Vodiči za preduzetnike u Srbiji: kako napraviti fakturu, IPS QR kod, šifre plaćanja, fakture za inostrane klijente, KPO knjiga, limiti za paušal i PDV, test samostalnosti i SEF.', SITE + 'clanci/', body, ld, og_type='website'))
+open('clanci/index.html', 'w', encoding='utf8', newline='\n').write(page('Članci o fakturisanju za preduzetnike', 'Vodiči za preduzetnike u Srbiji: kako napraviti fakturu, IPS QR kod, šifre plaćanja, fakture za inostrane klijente, KPO knjiga, limiti za paušal i PDV, test samostalnosti, SEF i automatizacija.', SITE + 'clanci/', body, ld, og_type='website'))
 
 LAST = max([DATE] + [a.get('modified', a.get('date', DATE)) for a in A])
 urls = [(SITE, LAST), (SITE + 'clanci/', LAST)] + [(f"{SITE}clanci/{a['slug']}.html", a.get('modified', a.get('date', DATE))) for a in A]
