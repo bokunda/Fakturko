@@ -729,7 +729,7 @@
   }
 
   function importFromHash() {
-    const m = location.hash.match(/^#invoice=([A-Za-z0-9_-]+)$/);
+    const m = location.hash.match(/^#invoice=(.*)$/s); // i neispravan link se čisti iz adrese
     if (!m) return;
     history.replaceState(null, '', location.pathname + location.search); // podaci ne ostaju u adresi
     let raw;
