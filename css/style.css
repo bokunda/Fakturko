@@ -303,6 +303,6 @@ dialog.wide { width: min(980px, calc(100vw - 32px)); }
 @media print {
   body.print-batch .layout, body.print-batch .about, body.print-batch .site-foot, body.print-batch .topbar { display: none !important; }
   body.print-batch .batch-sheets { display: block; }
-  .batch-sheets .sheet { height: 297mm; min-height: 0; overflow: hidden; box-shadow: none; transform: none; }
+  .batch-sheets .sheet { min-height: 296mm; box-shadow: none; height: auto; overflow: visible; } /* duža faktura ide na sledeću stranu; 296mm da ne nastane prazna */
   .batch-sheets .sheet + .sheet { break-before: page; }
 }
