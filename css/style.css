@@ -183,7 +183,10 @@ html[lang="en"] .about-inner[lang="sr-Latn"], html:not([lang="en"]) .about-inner
 .site-foot nav { display: flex; gap: 16px; flex-wrap: wrap; }
 .site-foot a { text-decoration: none; }
 .site-foot a:hover { text-decoration: underline; }
-.powered b { color: var(--ink); letter-spacing: .02em; }
+.powered { flex: 1 0 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.powered img { height: 14px; width: auto; }
+.site-foot .powered { color: var(--muted); }
+.site-foot .powered:hover { color: var(--ink); text-decoration: none; }
 
 /* ---------- Telefon ---------- */
 @media (max-width: 640px) {

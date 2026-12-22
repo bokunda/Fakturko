@@ -12,7 +12,8 @@
       'privacy.short': 'Podaci sa faktura ostaju u tvom pregledaču. Brojimo samo anonimne posete, bez kolačića.',
       'disclaimer': 'Fakturko ne zamenjuje knjigovođu. Proveri da li tvoje fakture moraju da idu kroz SEF.',
       'foot.articles': 'Članci',
-      'foot.powered': 'Napravio',
+      'foot.powered': 'Napravila',
+      'foot.poweredUrl': 'https://bitcrafta.com/sr/projekti/fakturko/?utm_source=fakturko&utm_medium=referral&utm_campaign=powered_by_app',
       'backup.never': 'Još nisi napravio rezervnu kopiju podataka. Ako se obrišu podaci pregledača, nestaju i šabloni.',
       'backup.old': 'Poslednja rezervna kopija je od {date}.',
       'backup.now': 'Izvezi sada',
@@ -170,7 +171,8 @@
       'privacy.short': 'Invoice data stays in your browser. We only count anonymous visits, no cookies.',
       'disclaimer': 'Fakturko does not replace an accountant. Check whether your invoices must go through SEF.',
       'foot.articles': 'Articles (Serbian)',
-      'foot.powered': 'Made by',
+      'foot.powered': 'Powered by',
+      'foot.poweredUrl': 'https://bitcrafta.com/projects/fakturko/?utm_source=fakturko&utm_medium=referral&utm_campaign=powered_by_app',
       'backup.never': 'You have not backed up your data yet. If the browser data is cleared, your templates are gone.',
       'backup.old': 'Your last backup is from {date}.',
       'backup.now': 'Export now',
@@ -351,11 +353,12 @@
     return l === 'en' ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + f : i.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + ',' + f;
   }
 
-  // Statički tekst u HTML-u: data-i18n (tekst), data-i18n-ph (placeholder), data-i18n-aria (aria-label i title)
+  // Statički tekst u HTML-u: data-i18n (tekst), data-i18n-ph (placeholder), data-i18n-aria (aria-label i title), data-i18n-href (link)
   function apply(root = document) {
     document.documentElement.lang = lang === 'sr' ? 'sr-Latn' : lang;
     root.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = tr(lang, el.dataset.i18n); });
     root.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = tr(lang, el.dataset.i18nPh); });
+    root.querySelectorAll('[data-i18n-href]').forEach((el) => { el.href = tr(lang, el.dataset.i18nHref); });
     root.querySelectorAll('[data-i18n-aria]').forEach((el) => { const v = tr(lang, el.dataset.i18nAria); el.setAttribute('aria-label', v); el.title = v; });
   }
 

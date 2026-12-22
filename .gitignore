@@ -7,3 +7,4 @@ js/config.js
 # Lični logo i slike (u konfiguraciji su kao data: URI)
 assets/*
 !assets/.gitkeep
+!assets/bitcrafta-logo.webp
